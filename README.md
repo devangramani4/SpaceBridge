@@ -15,6 +15,7 @@ SpaceBridge is a native macOS app (Swift + SwiftUI) that shows exactly what is u
 | Largest Files | Top 10/50/100/500/custom, filter by category, sort by size, name, dates or type, bar chart, File Details inspector, Reveal in Finder, Copy Path, Move to Trash (with confirmation) |
 | Largest Folders | Lazy-loading hierarchical tree with recursive sizes, expand/collapse (←/→), drill-down with breadcrumbs, bar chart |
 | Applications | Every `.app` in `/Applications`, `~/Applications` and `/System/Applications`: version, developer (from the signing certificate), bundle ID, architecture (read from the Mach-O header), bundle size, live RAM/CPU including helper processes, last opened (Spotlight), code-signature check, storage breakdown (bundle, data, containers, caches, logs, preferences) |
+| Verify Apps | Deep, read-only check of every installed app: signature integrity of all files and architectures, signer, Gatekeeper decision, notarization, hardened runtime, risky entitlements, download flag and install location. Filter by Verified / Review / Problems and copy a report |
 | Running Apps | PID, CPU %, memory footprint, threads, state and user; Bring to Front, Reveal, Quit and Force Quit (confirmed, critical/system/other-user processes protected) |
 | Memory | Total, used, app, wired, compressed, cached, available, swap used and available, kernel memory pressure, live chart, top processes |
 | CPU | Total, user, system and idle; per-core usage; P/E core counts; load averages; live chart; top processes |

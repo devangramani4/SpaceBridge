@@ -149,7 +149,16 @@ struct LargestFilesView: View {
         isLoading = true
         try? await Task.sleep(for: .milliseconds(150)) // debounce typing in the custom field
         guard !Task.isCancelled else { return }
-        files = (try? await database.largestFiles(limit: effectiveCount, category: model.largestFilesCategory)) ?? []
+        var loaded = (try? await database.largestFiles(limit: effectiveCount, category: model.largestFilesCategory)) ?? []
+        // Hide anything deleted since the last scan, then top the list back up from the cache.
+        for _ in 0..<3 {
+            let checked = await model.scan.verified(loaded) { $0.path }
+            loaded = checked.kept
+            guard checked.removedAny, !Task.isCancelled else { break }
+            loaded = (try? await database.largestFiles(limit: effectiveCount, category: model.largestFilesCategory)) ?? loaded
+        }
+        guard !Task.isCancelled else { return }
+        files = loaded
         selection = selection.filter { id in files.contains { $0.id == id } }
         isLoading = false
     }

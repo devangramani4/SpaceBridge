@@ -94,6 +94,24 @@ struct DuplicateView: View {
         }
         .navigationTitle("Duplicates")
         .onDisappear { task?.cancel() }
+        .task(id: model.scan.dataVersion) { await dropDeletedFiles() }
+    }
+
+    /// Removes copies that no longer exist (trashed here or deleted elsewhere); a group with fewer than two copies is no longer a duplicate.
+    private func dropDeletedFiles() async {
+        guard !groups.isEmpty, !isRunning else { return }
+        let current = groups
+        let updated = await Task.detached(priority: .userInitiated) { () -> [DuplicateGroup] in
+            current.compactMap { group in
+                var group = group
+                group.files = group.files.filter { !Freshness.isMissing($0.path) }
+                return group.files.count >= 2 ? group : nil
+            }
+        }.value
+        guard !Task.isCancelled else { return }
+        groups = updated
+        let remaining = Set(updated.flatMap { $0.files.map(\.path) })
+        selectedPaths = selectedPaths.filter { remaining.contains($0) }
     }
 
     /// Prevents selecting every copy in a group.

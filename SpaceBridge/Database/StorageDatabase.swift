@@ -360,7 +360,27 @@ actor StorageDatabase {
 
     /// Updates the cache after the user moved an item to the Trash.
     func removeItem(path: String) throws {
+        _ = try removeItems(paths: [path])
+    }
+
+    /// Removes several vanished items in one transaction and rebuilds category totals once.
+    /// Paths that are not in the cache are ignored. Returns how many cached items were removed.
+    @discardableResult
+    func removeItems(paths: [String]) throws -> Int {
+        guard !paths.isEmpty else { return 0 }
         try beginIfNeeded()
+        var removed = 0
+        for path in paths where try removeCachedItem(path: path) { removed += 1 }
+        if removed > 0 {
+            try db.run("DELETE FROM category_totals")
+            try db.run("INSERT INTO category_totals(category, bytes, files) SELECT category, SUM(counted_alloc), COUNT(*) FROM files GROUP BY category")
+        }
+        try commit()
+        return removed
+    }
+
+    /// Removes one file or folder subtree from the cache and fixes ancestor totals. Caller owns the transaction.
+    private func removeCachedItem(path: String) throws -> Bool {
         if let folder = try folderLocked(path: path) {
             try adjustAncestors(from: folder.parentID, alloc: -folder.totalAllocated, size: -folder.totalSize,
                                 files: -folder.fileCount, dirs: -(folder.folderCount + 1))
@@ -368,21 +388,20 @@ actor StorageDatabase {
                 try db.run("UPDATE folders SET direct_dirs = MAX(direct_dirs - 1, 0) WHERE id = ?", [.int(parent)])
             }
             try deleteSubtree(path: path)
-        } else {
-            let folderPath = path.deletingLastPathComponentString
-            let name = path.lastPathComponentString
-            if let folderID = try db.query("SELECT id FROM folders WHERE path = ?", [.text(folderPath)], map: { $0.int64(0) }).first,
-               let file = try db.query("SELECT id, counted_alloc, size FROM files WHERE folder_id = ? AND name = ?",
-                                       [.int(folderID), .text(name)], map: { ($0.int64(0), $0.int64(1), $0.int64(2)) }).first {
-                try db.run("DELETE FROM files WHERE id = ?", [.int(file.0)])
-                try db.run("UPDATE folders SET direct_alloc = direct_alloc - ?, direct_size = direct_size - ?, direct_files = direct_files - 1 WHERE id = ?",
-                           [.int(file.1), .int(file.2), .int(folderID)])
-                try adjustAncestors(from: folderID, alloc: -file.1, size: -file.2, files: -1, dirs: 0)
-            }
+            return true
         }
-        try db.run("DELETE FROM category_totals")
-        try db.run("INSERT INTO category_totals(category, bytes, files) SELECT category, SUM(counted_alloc), COUNT(*) FROM files GROUP BY category")
-        try commit()
+        let folderPath = path.deletingLastPathComponentString
+        let name = path.lastPathComponentString
+        if let folderID = try db.query("SELECT id FROM folders WHERE path = ?", [.text(folderPath)], map: { $0.int64(0) }).first,
+           let file = try db.query("SELECT id, counted_alloc, size FROM files WHERE folder_id = ? AND name = ?",
+                                   [.int(folderID), .text(name)], map: { ($0.int64(0), $0.int64(1), $0.int64(2)) }).first {
+            try db.run("DELETE FROM files WHERE id = ?", [.int(file.0)])
+            try db.run("UPDATE folders SET direct_alloc = direct_alloc - ?, direct_size = direct_size - ?, direct_files = direct_files - 1 WHERE id = ?",
+                       [.int(file.1), .int(file.2), .int(folderID)])
+            try adjustAncestors(from: folderID, alloc: -file.1, size: -file.2, files: -1, dirs: 0)
+            return true
+        }
+        return false
     }
 
     private func adjustAncestors(from folderID: Int64?, alloc: Int64, size: Int64, files: Int64, dirs: Int64) throws {

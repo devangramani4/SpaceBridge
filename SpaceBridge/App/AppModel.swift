@@ -3,7 +3,7 @@ import Observation
 import SwiftUI
 
 enum SidebarItem: String, CaseIterable, Identifiable, Hashable {
-    case dashboard, storage, largestFiles, largestFolders, applications, runningApps, memory, cpu
+    case dashboard, storage, largestFiles, largestFolders, applications, verify, runningApps, memory, cpu
     case developer, duplicates, cleanup, search, permissions, privacy, settings
 
     var id: String { rawValue }
@@ -15,6 +15,7 @@ enum SidebarItem: String, CaseIterable, Identifiable, Hashable {
         case .largestFiles: return "Largest Files"
         case .largestFolders: return "Largest Folders"
         case .applications: return "Applications"
+        case .verify: return "Verify Apps"
         case .runningApps: return "Running Apps"
         case .memory: return "Memory"
         case .cpu: return "CPU"
@@ -35,6 +36,7 @@ enum SidebarItem: String, CaseIterable, Identifiable, Hashable {
         case .largestFiles: return "doc.badge.ellipsis"
         case .largestFolders: return "folder"
         case .applications: return "square.grid.2x2"
+        case .verify: return "checkmark.shield"
         case .runningApps: return "list.bullet.rectangle.portrait"
         case .memory: return "memorychip"
         case .cpu: return "cpu"
@@ -61,7 +63,7 @@ enum SidebarItem: String, CaseIterable, Identifiable, Hashable {
     static let sections: [(title: String, items: [SidebarItem])] = [
         ("Overview", [.dashboard, .storage]),
         ("Disk", [.largestFiles, .largestFolders, .developer, .duplicates, .cleanup, .search]),
-        ("System", [.applications, .runningApps, .memory, .cpu]),
+        ("System", [.applications, .verify, .runningApps, .memory, .cpu]),
         ("Preferences", [.permissions, .privacy, .settings]),
     ]
 }
@@ -123,6 +125,11 @@ final class AppModel {
     let monitor = SystemMonitorStore()
     let apps = ApplicationsStore()
     let pro = ProStore()
+    let verifier = VerificationStore()
+    @ObservationIgnored private var watcher: FileChangeWatcher?
+    @ObservationIgnored private var activationObserver: NSObjectProtocol?
+    @ObservationIgnored private var pendingRemovals = Set<String>()
+    @ObservationIgnored private var removalTask: Task<Void, Never>?
 
     init(database: StorageDatabase? = nil) {
         var resolved = database
@@ -144,6 +151,63 @@ final class AppModel {
         await pro.validateIfNeeded()
         await scan.loadInitial()
         await apps.loadIfNeeded(database: database)
+        scan.summary.applicationCount = apps.apps.count
+        startLiveUpdates()
+    }
+
+    // MARK: Live updates
+
+    /// Watches the disk so deletions made anywhere (Finder, Terminal, uninstallers) show up without a rescan.
+    private func startLiveUpdates() {
+        guard watcher == nil else { return }
+        var roots = [NSHomeDirectory(), "/Applications"]
+        roots.removeAll { !FileManager.default.fileExists(atPath: $0) }
+        let watcher = FileChangeWatcher(paths: roots, latency: 1.0) { [weak self] paths in
+            let relevant = paths.filter { !Freshness.isNoise($0) }
+            guard !relevant.isEmpty else { return }
+            Task { @MainActor [weak self] in self?.queueRemovals(relevant) }
+        }
+        watcher.start()
+        self.watcher = watcher
+        // Coming back to the app (for example after deleting in Finder) re-checks what is on screen.
+        activationObserver = NotificationCenter.default.addObserver(
+            forName: NSApplication.didBecomeActiveNotification, object: nil, queue: .main) { [weak self] _ in
+            Task { @MainActor [weak self] in
+                guard let self, !self.scan.isScanning else { return }
+                self.scan.dataVersion += 1
+                await self.reloadAppsIfNeeded(touching: [])
+            }
+        }
+    }
+
+    private func queueRemovals(_ paths: [String]) {
+        pendingRemovals.formUnion(paths)
+        guard removalTask == nil else { return }
+        removalTask = Task { [weak self] in
+            try? await Task.sleep(for: .milliseconds(600)) // collect a burst (for example rm -rf) into one update
+            guard let self else { return }
+            let batch = Array(self.pendingRemovals)
+            self.pendingRemovals.removeAll()
+            self.removalTask = nil
+            await self.applyRemovals(batch)
+        }
+    }
+
+    private func applyRemovals(_ paths: [String]) async {
+        guard !scan.isScanning else { return } // the scan reconciles everything itself
+        let gone = await scan.handleExternalRemovals(paths)
+        guard !gone.isEmpty else { return }
+        await reloadAppsIfNeeded(touching: gone)
+    }
+
+    /// Re-reads the application list when an app bundle was added to or removed from disk.
+    private func reloadAppsIfNeeded(touching paths: [String]) async {
+        let installed = Set(apps.apps.map(\.path))
+        let appRemoved = paths.contains { path in installed.contains(path) || installed.contains { path.hasPrefix($0 + "/") } }
+        let appMissing = apps.apps.contains { Freshness.isMissing($0.path) }
+        guard appRemoved || appMissing else { return }
+        await apps.reload(database: database)
+        verifier.forget(paths: Set(verifier.results.keys).subtracting(apps.apps.map(\.path)))
         scan.summary.applicationCount = apps.apps.count
     }
 
@@ -192,6 +256,7 @@ final class AppModel {
         }
         if !outcome.trashed.isEmpty {
             await scan.dataChanged()
+            await reloadAppsIfNeeded(touching: outcome.trashed)
         }
     }
 }
@@ -242,6 +307,23 @@ final class ScanCoordinator {
     func dataChanged() async {
         await refreshSummary()
         dataVersion += 1
+    }
+
+    /// Removes items deleted outside SpaceBridge from the cache. Returns the paths that really were missing.
+    func handleExternalRemovals(_ paths: [String]) async -> [String] {
+        guard let database, !isScanning else { return [] }
+        let gone = await Task.detached(priority: .utility) { paths.prefix(2000).filter { Freshness.isMissing($0) } }.value
+        guard !gone.isEmpty else { return [] }
+        let removed = (try? await database.removeItems(paths: Array(gone))) ?? 0
+        if removed > 0 { await dataChanged() }
+        return Array(gone)
+    }
+
+    /// Drops rows whose file has vanished since the last scan and fixes the totals. Returns the surviving items.
+    func verified<T: Sendable>(_ items: [T], path: @escaping @Sendable (T) -> String) async -> (kept: [T], removedAny: Bool) {
+        let result = await Freshness.pruneMissing(items, path: path, database: database)
+        if !result.removed.isEmpty { await refreshSummary() }
+        return (result.kept, !result.removed.isEmpty)
     }
 
     func startScan(resume: Bool = false) {

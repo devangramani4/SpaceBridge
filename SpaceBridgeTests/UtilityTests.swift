@@ -3,19 +3,19 @@ import XCTest
 
 final class ByteFormatterTests: XCTestCase {
     func testFormatsDecimalUnits() {
-        XCTAssertEqual(ByteFormatter.string(0), "0 bytes")
-        XCTAssertEqual(ByteFormatter.string(1), "1 byte")
-        XCTAssertEqual(ByteFormatter.string(999), "999 bytes")
-        XCTAssertEqual(ByteFormatter.string(1_500), "1.50 KB")
-        XCTAssertEqual(ByteFormatter.string(18_400_000_000), "18.4 GB")
-        XCTAssertEqual(ByteFormatter.string(500_000_000_000), "500.0 GB")
-        XCTAssertEqual(ByteFormatter.string(2_000_000_000_000), "2.00 TB")
-        XCTAssertEqual(ByteFormatter.string(650_000_000), "650.0 MB")
+        XCTAssertEqual(ByteFormatter.string(Int64(0)), "0 bytes")
+        XCTAssertEqual(ByteFormatter.string(Int64(1)), "1 byte")
+        XCTAssertEqual(ByteFormatter.string(Int64(999)), "999 bytes")
+        XCTAssertEqual(ByteFormatter.string(Int64(1_500)), "1.50 KB")
+        XCTAssertEqual(ByteFormatter.string(Int64(18_400_000_000)), "18.4 GB")
+        XCTAssertEqual(ByteFormatter.string(Int64(500_000_000_000)), "500.0 GB")
+        XCTAssertEqual(ByteFormatter.string(Int64(2_000_000_000_000)), "2.00 TB")
+        XCTAssertEqual(ByteFormatter.string(Int64(650_000_000)), "650.0 MB")
     }
 
     func testForcedUnits() {
-        XCTAssertEqual(ByteFormatter.string(1_000_000_000, unit: .mb), "1000.0 MB")
-        XCTAssertEqual(ByteFormatter.string(1_000, unit: .kb), "1.00 KB")
+        XCTAssertEqual(ByteFormatter.string(Int64(1_000_000_000), unit: .mb), "1000.0 MB")
+        XCTAssertEqual(ByteFormatter.string(Int64(1_000), unit: .kb), "1.00 KB")
         XCTAssertEqual(ByteUnit.bestFit(for: 5_000_000), .mb)
     }
 

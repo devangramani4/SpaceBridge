@@ -68,7 +68,12 @@ struct SearchView: View {
             needsPro = parsed.isAdvanced && !model.pro.isUnlocked(.advancedSearch)
             guard !needsPro else { results = SearchResults(query: parsed); return }
             isSearching = true
-            results = await SearchService.run(text, database: database, applications: model.apps.apps)
+            var found = await SearchService.run(text, database: database, applications: model.apps.apps)
+            // Don't show matches for files that were deleted after the last scan.
+            found.files = await model.scan.verified(found.files) { $0.path }.kept
+            found.applications = found.applications.filter { !Freshness.isMissing($0.path) }
+            guard !Task.isCancelled else { return }
+            results = found
             isSearching = false
         }
     }

@@ -71,6 +71,7 @@ private struct DetailRouter: View {
         case .largestFiles: LargestFilesView()
         case .largestFolders: LargestFoldersView()
         case .applications: ApplicationsView()
+        case .verify: VerifyView()
         case .runningApps: RunningAppsView()
         case .memory: MemoryView()
         case .cpu: CPUView()
