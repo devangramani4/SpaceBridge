@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Scheme
-   LastUpgradeVersion = "1600"
+   LastUpgradeVersion = "2720"
    version = "1.7">
    <BuildAction
       parallelizeBuildables = "YES"
@@ -45,7 +45,6 @@
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "0D7518CCAD6B293F351E98F2"
             BuildableName = "SpaceBridgeWatch.app"
-            BlueprintName = "SpaceBridgeWatch"
             ReferencedContainer = "container:SpaceBridge.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
