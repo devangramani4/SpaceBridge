@@ -15,18 +15,10 @@ struct SettingsView: View {
 
     var body: some View {
         Form {
-            ProSettingsSection()
             Section("Scanning") {
                 Toggle("Include macOS system folders (/System, /usr, /private …)", isOn: $includeSystem)
-                HStack {
-                    Toggle("Include external volumes", isOn: $includeExternal)
-                        .disabled(!model.pro.isUnlocked(.externalVolumes))
-                    if !model.pro.isUnlocked(.externalVolumes) {
-                        Button { model.showPaywall(.externalVolumes) } label: { ProBadge() }.buttonStyle(.plain)
-                    }
-                }
-                Toggle("Include network volumes (slow)", isOn: $includeNetwork)
-                    .disabled(!includeExternal || !model.pro.isUnlocked(.externalVolumes))
+                Toggle("Include external volumes", isOn: $includeExternal)
+                Toggle("Include network volumes (slow)", isOn: $includeNetwork).disabled(!includeExternal)
                 Stepper("Parallel folder readers: \(concurrency)", value: $concurrency, in: 1...8)
                     .help("More readers scan faster on SSDs but use more CPU while scanning.")
                 VStack(alignment: .leading) {
@@ -86,7 +78,7 @@ struct SettingsView: View {
             }
             Section("Privacy") {
                 PrivacyNotice()
-                Text("Works offline. No account, no analytics, no tracking. Everything SpaceBridge learns about your files is stored only in the local cache above, and you can clear it at any time. The only network request is the Pro license check, which sends your license key and nothing else.")
+                Text("Works offline. No account, no analytics, no tracking. Everything SpaceBridge learns about your files is stored only in the local cache above, and you can clear it at any time. SpaceBridge never connects to the internet.")
                     .font(.caption).foregroundStyle(.secondary)
             }
             Section("About") {

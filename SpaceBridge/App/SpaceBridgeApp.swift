@@ -36,9 +36,6 @@ struct SpaceBridgeCommands: Commands {
 
     var body: some Commands {
         CommandGroup(replacing: .newItem) {}
-        CommandGroup(after: .appInfo) {
-            Button("SpaceBridge Pro…") { model.showPaywall() }
-        }
         CommandMenu("Scan") {
             Button("Scan Mac") { model.scan.startScan() }
                 .keyboardShortcut("r", modifiers: [.command])

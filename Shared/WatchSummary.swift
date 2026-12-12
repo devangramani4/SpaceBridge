@@ -11,7 +11,6 @@ struct WatchSummary: Equatable, Sendable {
     var reclaimableBytes: Int64?
     var duplicateCount: Int?
     var largeVideoCount: Int?
-    var isPro: Bool
     var updated: Date
 
     var usedFraction: Double { totalBytes > 0 ? Double(usedBytes) / Double(totalBytes) : 0 }
@@ -19,7 +18,7 @@ struct WatchSummary: Equatable, Sendable {
     var dictionary: [String: Any] {
         var values: [String: Any] = [
             "totalBytes": totalBytes, "usedBytes": usedBytes, "availableBytes": availableBytes,
-            "isPro": isPro, "updated": updated.timeIntervalSince1970,
+            "updated": updated.timeIntervalSince1970,
         ]
         if let photoLibraryBytes { values["photoLibraryBytes"] = photoLibraryBytes }
         if let reclaimableBytes { values["reclaimableBytes"] = reclaimableBytes }
@@ -29,7 +28,7 @@ struct WatchSummary: Equatable, Sendable {
     }
 
     init(totalBytes: Int64, usedBytes: Int64, availableBytes: Int64, photoLibraryBytes: Int64? = nil, reclaimableBytes: Int64? = nil,
-         duplicateCount: Int? = nil, largeVideoCount: Int? = nil, isPro: Bool = false, updated: Date = Date()) {
+         duplicateCount: Int? = nil, largeVideoCount: Int? = nil, updated: Date = Date()) {
         self.totalBytes = totalBytes
         self.usedBytes = usedBytes
         self.availableBytes = availableBytes
@@ -37,7 +36,6 @@ struct WatchSummary: Equatable, Sendable {
         self.reclaimableBytes = reclaimableBytes
         self.duplicateCount = duplicateCount
         self.largeVideoCount = largeVideoCount
-        self.isPro = isPro
         self.updated = updated
     }
 
@@ -48,7 +46,6 @@ struct WatchSummary: Equatable, Sendable {
                   photoLibraryBytes: int64("photoLibraryBytes"), reclaimableBytes: int64("reclaimableBytes"),
                   duplicateCount: (dictionary["duplicateCount"] as? NSNumber)?.intValue,
                   largeVideoCount: (dictionary["largeVideoCount"] as? NSNumber)?.intValue,
-                  isPro: (dictionary["isPro"] as? Bool) ?? false,
                   updated: Date(timeIntervalSince1970: (dictionary["updated"] as? NSNumber)?.doubleValue ?? 0))
     }
 }

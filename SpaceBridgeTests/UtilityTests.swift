@@ -196,3 +196,12 @@ final class SearchParserTests: XCTestCase {
         XCTAssertEqual(query.applicationName, "Chrome")
     }
 }
+
+final class ReportExporterTests: XCTestCase {
+    func testCSVEscaping() {
+        XCTAssertEqual(ReportExporter.escape("plain"), "plain")
+        XCTAssertEqual(ReportExporter.escape("a,b"), "\"a,b\"")
+        XCTAssertEqual(ReportExporter.escape("say \"hi\""), "\"say \"\"hi\"\"\"")
+        XCTAssertEqual(ReportExporter.escape("=SUM(A1)"), "'=SUM(A1)", "formula injection is neutralized")
+    }
+}

@@ -14,13 +14,13 @@ struct PhotosHubView: View {
                     NavigationLink { MediaListView(title: "Largest Items", items: report.largestItems) } label: {
                         HubRow(title: "Largest Photos & Videos", detail: "Everything, biggest first", bytes: report.totalBytes, symbol: "arrow.up.arrow.down", tint: .pink)
                     }
-                    NavigationLink { MediaListView(title: "Screenshots", items: report.screenshots, feature: .screenshots) } label: {
+                    NavigationLink { MediaListView(title: "Screenshots", items: report.screenshots) } label: {
                         HubRow(title: "Screenshots", detail: "\(report.screenshotCount.formatted()) screenshots", bytes: report.screenshotBytes,
-                               symbol: "camera.viewfinder", tint: .orange, isPro: !model.pro.isPro)
+                               symbol: "camera.viewfinder", tint: .orange)
                     }
                     NavigationLink { DuplicateMediaView() } label: {
                         HubRow(title: "Duplicates", detail: "\(report.duplicateGroups.count) groups", bytes: report.duplicateSavings,
-                               symbol: "square.on.square", tint: .blue, isPro: !model.pro.isPro)
+                               symbol: "square.on.square", tint: .blue)
                     }
                 } footer: {
                     Text("Analyzed \(report.analyzedAt.formatted(.relative(presentation: .named))). Sizes are original files and may include iCloud originals not stored on this device.")
@@ -45,16 +45,12 @@ private struct HubRow: View {
     var bytes: Int64
     var symbol: String
     var tint: Color
-    var isPro = false
 
     var body: some View {
         HStack(spacing: 12) {
             Image(systemName: symbol).font(.title3).foregroundStyle(tint).frame(width: 30)
             VStack(alignment: .leading, spacing: 2) {
-                HStack(spacing: 6) {
-                    Text(title)
-                    if isPro { MobileProBadge() }
-                }
+                Text(title)
                 Text(detail).font(.caption).foregroundStyle(.secondary)
             }
             Spacer()
@@ -68,7 +64,6 @@ struct MediaListView: View {
     @Environment(MobileModel.self) private var model
     var title: String
     var items: [MediaItem]
-    var feature: MobileProFeature?
     @State private var selection = Set<String>()
     @State private var editMode: EditMode = .inactive
     @State private var confirm: [String]?
@@ -77,44 +72,31 @@ struct MediaListView: View {
         let current = items.filter { item in model.photoReport.map { report in
             report.largestItems.contains { $0.id == item.id } || report.largestVideos.contains { $0.id == item.id } || report.screenshots.contains { $0.id == item.id }
         } ?? true }
-        return model.pro.isPro ? current : Array(current.prefix(10))
+        return current
     }
 
     var body: some View {
-        Group {
-            if let feature, !model.pro.isPro {
-                MobileLockedView(feature: feature)
-            } else {
-                List(selection: $selection) {
-                    ForEach(visible) { item in
-                        MediaRow(item: item)
-                            .swipeActions {
-                                Button(role: .destructive) { confirm = [item.id] } label: { Label("Delete", systemImage: "trash") }
-                            }
+        List(selection: $selection) {
+            ForEach(visible) { item in
+                MediaRow(item: item)
+                    .swipeActions {
+                        Button(role: .destructive) { confirm = [item.id] } label: { Label("Delete", systemImage: "trash") }
                     }
-                    if !model.pro.isPro && items.count > 10 {
-                        Button { model.showPaywall = true } label: {
-                            Label("See all \(items.count.formatted()) items with Pro", systemImage: "sparkles")
-                        }
-                    }
-                }
-                .environment(\.editMode, $editMode)
             }
         }
+        .environment(\.editMode, $editMode)
         .navigationTitle(title)
         .toolbar {
-            if model.pro.isPro {
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button(editMode.isEditing ? "Done" : "Select") {
-                        withAnimation { editMode = editMode.isEditing ? .inactive : .active }
-                        if !editMode.isEditing { selection.removeAll() }
-                    }
+            ToolbarItem(placement: .topBarTrailing) {
+                Button(editMode.isEditing ? "Done" : "Select") {
+                    withAnimation { editMode = editMode.isEditing ? .inactive : .active }
+                    if !editMode.isEditing { selection.removeAll() }
                 }
-                if editMode.isEditing && !selection.isEmpty {
-                    ToolbarItem(placement: .bottomBar) {
-                        Button(role: .destructive) { confirm = Array(selection) } label: {
-                            Text("Delete \(selection.count) (\(ByteFormatter.string(bytes(of: selection))))")
-                        }
+            }
+            if editMode.isEditing && !selection.isEmpty {
+                ToolbarItem(placement: .bottomBar) {
+                    Button(role: .destructive) { confirm = Array(selection) } label: {
+                        Text("Delete \(selection.count) (\(ByteFormatter.string(bytes(of: selection))))")
                     }
                 }
             }
@@ -214,9 +196,7 @@ struct DuplicateMediaView: View {
 
     var body: some View {
         Group {
-            if !model.pro.isPro {
-                MobileLockedView(feature: .duplicates)
-            } else if let groups = model.photoReport?.duplicateGroups, !groups.isEmpty {
+            if let groups = model.photoReport?.duplicateGroups, !groups.isEmpty {
                 List {
                     Section {
                         Button("Select All Extra Copies") {
@@ -272,21 +252,5 @@ struct DuplicateMediaView: View {
         } else if group.items.filter({ selected.contains($0.id) }).count < group.items.count - 1 {
             selected.insert(item.id)
         }
-    }
-}
-
-struct MobileLockedView: View {
-    @Environment(MobileModel.self) private var model
-    var feature: MobileProFeature
-
-    var body: some View {
-        VStack(spacing: 14) {
-            Image(systemName: feature.symbolName).font(.system(size: 44)).foregroundStyle(.purple)
-            HStack { Text(feature.title).font(.title2.weight(.semibold)); MobileProBadge() }
-            Text(feature.detail).foregroundStyle(.secondary).multilineTextAlignment(.center)
-            Button("See SpaceBridge Pro") { model.showPaywall = true }.buttonStyle(.borderedProminent)
-        }
-        .padding(32)
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 }

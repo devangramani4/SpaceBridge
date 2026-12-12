@@ -48,16 +48,6 @@ enum SidebarItem: String, CaseIterable, Identifiable, Hashable {
         }
     }
 
-    /// Screens that require SpaceBridge Pro.
-    var proFeature: ProFeature? {
-        switch self {
-        case .duplicates: return .duplicates
-        case .developer: return .developerStorage
-        case .cleanup: return .cleanup
-        default: return nil
-        }
-    }
-
     static let sections: [(title: String, items: [SidebarItem])] = [
         ("Overview", [.dashboard, .storage]),
         ("Disk", [.largestFiles, .largestFolders, .developer, .duplicates, .cleanup, .search]),
@@ -69,11 +59,6 @@ enum SidebarItem: String, CaseIterable, Identifiable, Hashable {
 struct TrashRequest: Identifiable {
     let id = UUID()
     var candidates: [TrashCandidate]
-}
-
-struct PaywallRequest: Identifiable {
-    let id = UUID()
-    var feature: ProFeature?
 }
 
 struct AppAlert: Identifiable {
@@ -115,14 +100,12 @@ final class AppModel {
     var trashRequest: TrashRequest?
     var alert: AppAlert?
     var selectedApplicationPath: String?
-    var paywall: PaywallRequest?
 
     let database: StorageDatabase?
     let databaseError: String?
     let scan: ScanCoordinator
     let monitor = SystemMonitorStore()
     let apps = ApplicationsStore()
-    let pro = ProStore()
 
     init(database: StorageDatabase? = nil) {
         var resolved = database
@@ -137,23 +120,12 @@ final class AppModel {
         self.database = resolved
         self.databaseError = failure
         self.scan = ScanCoordinator(database: resolved)
-        scan.pro = pro
     }
 
     func start() async {
-        await pro.validateIfNeeded()
         await scan.loadInitial()
         await apps.loadIfNeeded(database: database)
         scan.summary.applicationCount = apps.apps.count
-    }
-
-    /// Runs `action` if Pro is unlocked, otherwise shows the upgrade sheet for that feature.
-    func requirePro(_ feature: ProFeature, _ action: () -> Void) {
-        if pro.isUnlocked(feature) { action() } else { paywall = PaywallRequest(feature: feature) }
-    }
-
-    func showPaywall(_ feature: ProFeature? = nil) {
-        paywall = PaywallRequest(feature: feature)
     }
 
     func showCategory(_ category: StorageCategory?) {
@@ -210,8 +182,6 @@ final class ScanCoordinator {
     var isLoaded = false
 
     let database: StorageDatabase?
-    /// External-volume scanning is a Pro feature.
-    @ObservationIgnored weak var pro: ProStore?
     private var task: Task<Void, Never>?
     private var scanner: FileScanner?
 
@@ -247,7 +217,7 @@ final class ScanCoordinator {
     func startScan(resume: Bool = false) {
         guard let database, !isScanning else { return }
         let defaults = UserDefaults.standard
-        let externals = defaults.bool(forKey: SettingsKey.includeExternalVolumes) && (pro?.isUnlocked(.externalVolumes) ?? false)
+        let externals = defaults.bool(forKey: SettingsKey.includeExternalVolumes)
             ? VolumeService.externalVolumes(includeNetwork: defaults.bool(forKey: SettingsKey.includeNetworkVolumes)).map(\.path)
             : []
         var configuration = ScanConfiguration.standard(

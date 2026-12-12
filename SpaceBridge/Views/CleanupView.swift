@@ -18,16 +18,6 @@ struct CleanupView: View {
                 .padding(12)
                 .background(Color.blue.opacity(0.08), in: RoundedRectangle(cornerRadius: 10))
 
-                if !model.pro.isUnlocked(.cleanup) {
-                    HStack(spacing: 10) {
-                        Image(systemName: "sparkles").foregroundStyle(.purple)
-                        Text("Free shows what can be cleaned. **SpaceBridge Pro** removes it safely in one click.")
-                        Spacer()
-                        Button("See Pro") { model.showPaywall(.cleanup) }
-                    }
-                    .padding(12)
-                    .background(Color.purple.opacity(0.08), in: RoundedRectangle(cornerRadius: 10))
-                }
                 if isLoading {
                     HStack { ProgressView().controlSize(.small); Text("Checking \(current)…").foregroundStyle(.secondary) }
                 }
@@ -101,15 +91,8 @@ private struct CleanupRow: View {
                 Text(ByteFormatter.string(item.bytes) + (item.isPartial ? "+" : "")).font(.headline).monospacedDigit()
                 switch item.action {
                 case .moveToTrash:
-                    Button {
-                        model.requirePro(.cleanup) {
-                            model.requestTrash(item.paths.map { TrashCandidate(path: $0, size: item.paths.count == 1 ? item.bytes : nil, isDirectory: true, note: item.detail) })
-                        }
-                    } label: {
-                        HStack(spacing: 4) {
-                            Text("Move to Trash…")
-                            if !model.pro.isUnlocked(.cleanup) { ProBadge() }
-                        }
+                    Button("Move to Trash…") {
+                        model.requestTrash(item.paths.map { TrashCandidate(path: $0, size: item.paths.count == 1 ? item.bytes : nil, isDirectory: true, note: item.detail) })
                     }
                     .controlSize(.small)
                 case .openInFinder:

@@ -13,24 +13,14 @@ struct ContentView: View {
                 ForEach(SidebarItem.sections, id: \.title) { section in
                     Section(section.title) {
                         ForEach(section.items) { item in
-                            HStack {
-                                Label(item.title, systemImage: item.symbolName)
-                                if let feature = item.proFeature, !model.pro.isUnlocked(feature) {
-                                    Spacer()
-                                    ProBadge()
-                                }
-                            }
-                            .tag(item)
+                            Label(item.title, systemImage: item.symbolName).tag(item)
                         }
                     }
                 }
             }
             .navigationSplitViewColumnWidth(min: 180, ideal: 200, max: 260)
             .safeAreaInset(edge: .bottom, spacing: 0) {
-                VStack(alignment: .leading, spacing: 8) {
-                    SidebarProCard()
-                    SidebarScanStatus()
-                }
+                SidebarScanStatus()
                 .padding(.horizontal, 10)
                 .padding(.vertical, 8)
                 .background(.bar)
@@ -46,9 +36,6 @@ struct ContentView: View {
         .toolbar { ScanToolbar() }
         .sheet(item: $model.trashRequest) { request in
             TrashConfirmationSheet(request: request)
-        }
-        .sheet(item: $model.paywall) { request in
-            ProUpgradeView(highlighted: request.feature)
         }
         .sheet(isPresented: $showWelcome) { WelcomeSheet() }
         .onAppear { if !hasSeenWelcome { showWelcome = true; hasSeenWelcome = true } }
@@ -74,8 +61,8 @@ private struct DetailRouter: View {
         case .runningApps: RunningAppsView()
         case .memory: MemoryView()
         case .cpu: CPUView()
-        case .developer: ProGate(feature: .developerStorage) { DeveloperStorageView() }
-        case .duplicates: ProGate(feature: .duplicates) { DuplicateView() }
+        case .developer: DeveloperStorageView()
+        case .duplicates: DuplicateView()
         case .cleanup: CleanupView()
         case .search: SearchView()
         case .permissions: PermissionsView()

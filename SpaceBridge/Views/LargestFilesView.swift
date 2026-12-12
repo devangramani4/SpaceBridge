@@ -15,7 +15,6 @@ struct LargestFilesView: View {
             case .custom: return "Custom"
             }
         }
-        var isPro: Bool { self == .top500 || self == .custom }
         var count: Int? {
             switch self {
             case .top10: return 10
@@ -47,7 +46,7 @@ struct LargestFilesView: View {
             HStack(spacing: 10) {
                 Picker("Show", selection: $limit) {
                     ForEach(Limit.allCases) { option in
-                        Text(option.isPro && !model.pro.isPro ? option.title + " ★" : option.title).tag(option)
+                        Text(option.title).tag(option)
                     }
                 }
                 .pickerStyle(.menu)
@@ -114,9 +113,9 @@ struct LargestFilesView: View {
         .toolbar {
             ToolbarItemGroup {
                 Button {
-                    model.requirePro(.exportReports) { ReportExporter.saveCSV(files: files, suggestedName: "SpaceBridge Largest Files") }
+                    ReportExporter.saveCSV(files: files, suggestedName: "SpaceBridge Largest Files")
                 } label: { Label("Export CSV", systemImage: "square.and.arrow.up") }
-                .help("Export this list to CSV (Pro)")
+                .help("Export this list to CSV")
                 .disabled(files.isEmpty)
                 Toggle(isOn: $showChart) { Label("Chart", systemImage: "chart.bar.xaxis") }
                     .help("Show bar chart of the 10 largest files")
@@ -126,12 +125,6 @@ struct LargestFilesView: View {
         }
         .onChange(of: selection) { _, newValue in
             if newValue.count == 1 { showInspector = true }
-        }
-        .onChange(of: limit) { oldValue, newValue in
-            if newValue.isPro && !model.pro.isUnlocked(.unlimitedLists) {
-                limit = oldValue.isPro ? .top100 : oldValue
-                model.showPaywall(.unlimitedLists)
-            }
         }
         .task(id: LoadKey(count: effectiveCount, category: model.largestFilesCategory, version: model.scan.dataVersion)) {
             await load()

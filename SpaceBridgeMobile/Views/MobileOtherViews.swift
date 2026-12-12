@@ -9,9 +9,7 @@ struct FilesView: View {
 
     var body: some View {
         Group {
-            if !model.pro.isPro {
-                MobileLockedView(feature: .folderScan)
-            } else {
+            Group {
                 List {
                     Section {
                         Button { picking = true } label: { Label("Choose a Folder…", systemImage: "folder.badge.plus") }
@@ -177,7 +175,6 @@ struct MobilePrivacyView: View {
                 point("eye.slash", "Nothing is uploaded", "Photo info, file names, sizes and device data never leave this device.")
                 point("person.crop.circle.badge.xmark", "No account, no tracking", "No sign-up, analytics, ads or third-party SDKs.")
                 point("applewatch", "Apple Watch", "Only storage totals are sent directly to your paired watch — never file names or photos.")
-                point("creditcard", "Purchases", "Pro is handled by Apple's App Store. We never see your payment details.")
                 point("trash.slash", "You stay in control", "Nothing is deleted without your confirmation; photos go to Recently Deleted.")
             }
         }
@@ -199,20 +196,6 @@ struct MobileSettingsView: View {
 
     var body: some View {
         List {
-            Section("SpaceBridge Pro") {
-                if model.pro.isPro {
-                    LabeledContent("Status", value: "Active")
-                    if let expiration = model.pro.expiration {
-                        LabeledContent("Renews", value: expiration.formatted(date: .abbreviated, time: .omitted))
-                    }
-                    Button("Manage Subscription") {
-                        if let url = URL(string: "https://apps.apple.com/account/subscriptions") { UIApplication.shared.open(url) }
-                    }
-                } else {
-                    Button { model.showPaywall = true } label: { Label("Upgrade to Pro", systemImage: "sparkles") }
-                }
-                Button("Restore Purchases") { Task { await model.pro.restore() } }
-            }
             Section("About") {
                 LabeledContent("Version", value: Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "—")
                 LabeledContent("Developer", value: "Genius Bridge Technologies")

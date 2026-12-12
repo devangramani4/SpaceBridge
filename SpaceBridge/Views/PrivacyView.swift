@@ -25,7 +25,7 @@ struct PrivacyView: View {
                     PrivacyPoint(symbol: "eye.slash", tint: .purple, title: "Nothing is uploaded",
                                  text: "File names, folders, paths, sizes, file contents, app lists and system information are never sent anywhere.")
                     PrivacyPoint(symbol: "person.crop.circle.badge.xmark", tint: .orange, title: "No account, no tracking",
-                                 text: "No sign-up, no analytics, no ads, no crash reporters and no third-party SDKs.")
+                                 text: "No sign-up, no payments, no analytics, no ads, no crash reporters and no third-party SDKs. SpaceBridge makes no network connections at all.")
                     PrivacyPoint(symbol: "internaldrive", tint: .teal, title: "Stored only on your Mac",
                                  text: "Scan results are kept in a local cache in your Library folder. You can delete it any time in Settings.")
                     PrivacyPoint(symbol: "doc.text.magnifyingglass", tint: .green, title: "Read-only scanning",
@@ -34,14 +34,8 @@ struct PrivacyView: View {
                                  text: "Nothing is ever deleted automatically. Every removal asks you first and goes to the Trash, so you can undo it.")
                 }
 
-                SectionCard("The one exception: Pro license check", systemImage: "key") {
-                    Text("If you buy SpaceBridge Pro, the app contacts the license server (Lemon Squeezy) when you activate, and about once a week to confirm your subscription. It sends **only your license key** and a random ID for this Mac — never any file or system information. The free version makes no network connections at all, and Pro keeps working offline for up to 30 days.")
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-
                 SectionCard("Where your data is", systemImage: "folder") {
                     LabeledContent("Scan cache", value: model.database?.url.path.abbreviatingHome ?? "Not created")
-                    LabeledContent("License (Pro only)", value: "Your macOS Keychain")
                     HStack {
                         if let url = model.database?.url {
                             Button("Show Cache in Finder") { FinderActions.reveal(url.path) }

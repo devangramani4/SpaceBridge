@@ -5,7 +5,6 @@ struct SearchView: View {
     @State private var results = SearchResults()
     @State private var selection = Set<FileItem.ID>()
     @State private var isSearching = false
-    @State private var needsPro = false
 
     private var selectedFile: FileItem? {
         guard selection.count == 1, let id = selection.first else { return nil }
@@ -16,8 +15,6 @@ struct SearchView: View {
         VStack(alignment: .leading, spacing: 0) {
             if model.searchText.trimmingCharacters(in: .whitespaces).isEmpty {
                 SearchHelp()
-            } else if needsPro {
-                ProLockedView(feature: .advancedSearch)
             } else if !model.scan.summary.hasScanData && results.applications.isEmpty {
                 ScanRequiredView(message: "Search runs against the local scan index — scan once and searches return instantly without walking the disk again.")
             } else {
@@ -59,14 +56,11 @@ struct SearchView: View {
         .inspector(isPresented: .constant(selectedFile != nil)) {
             if let file = selectedFile { FileDetailView(file: file).inspectorColumnWidth(min: 260, ideal: 300, max: 400) }
         }
-        .task(id: "\(model.searchText)|\(model.scan.dataVersion)|\(model.pro.isPro)") {
+        .task(id: "\(model.searchText)|\(model.scan.dataVersion)") {
             let text = model.searchText.trimmingCharacters(in: .whitespaces)
             guard !text.isEmpty, let database = model.database else { results = SearchResults(); return }
             try? await Task.sleep(for: .milliseconds(250)) // debounce
             guard !Task.isCancelled else { return }
-            let parsed = SearchParser.parse(text)
-            needsPro = parsed.isAdvanced && !model.pro.isUnlocked(.advancedSearch)
-            guard !needsPro else { results = SearchResults(query: parsed); return }
             isSearching = true
             results = await SearchService.run(text, database: database, applications: model.apps.apps)
             isSearching = false

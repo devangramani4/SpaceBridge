@@ -109,12 +109,6 @@ struct SearchQuery: Sendable, Equatable {
     var applicationName: String?
     var limit: Int = 500
 
-    /// Filters beyond a plain name / extension search (a Pro feature).
-    var isAdvanced: Bool {
-        minSize != nil || maxSize != nil || modifiedBefore != nil || modifiedAfter != nil
-            || folderContains != nil || category != nil
-    }
-
     var isEmpty: Bool {
         nameGlob == nil && nameContains == nil && fileExtension == nil && folderContains == nil
             && minSize == nil && maxSize == nil && modifiedBefore == nil && modifiedAfter == nil

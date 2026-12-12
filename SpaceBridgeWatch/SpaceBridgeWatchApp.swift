@@ -117,9 +117,7 @@ private struct ReclaimPage: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 8) {
                 if let phone = model.phone {
-                    if !phone.isPro {
-                        Label("Watch glance is part of SpaceBridge Pro", systemImage: "sparkles").font(.footnote).foregroundStyle(.purple)
-                    } else if let reclaimable = phone.reclaimableBytes {
+                    if let reclaimable = phone.reclaimableBytes {
                         Text("Can free up").font(.caption).foregroundStyle(.secondary)
                         Text(ByteFormatter.string(reclaimable)).font(.title2.weight(.semibold))
                         if let duplicates = phone.duplicateCount { Label("\(duplicates) duplicate copies", systemImage: "square.on.square").font(.footnote) }

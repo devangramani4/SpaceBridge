@@ -2,7 +2,7 @@
 
 **by Genius Bridge Technologies**
 
-SpaceBridge is a native macOS app (Swift + SwiftUI) that shows exactly what is using your disk, finds large files and folders, analyzes installed apps, monitors RAM/CPU live, and helps you reclaim space safely. Everything runs locally and offline: there is no account, no analytics and no tracking. The free version makes no network connections at all; Pro only contacts the license server to check the license key.
+SpaceBridge is a native macOS app (Swift + SwiftUI) that shows exactly what is using your disk, finds large files and folders, analyzes installed apps, monitors RAM/CPU live, and helps you reclaim space safely. Everything runs locally and offline: there is no account, no analytics and no tracking. SpaceBridge makes no network connections at all, and every feature is free.
 
 > **Name.** "SpaceBridge" ties the product to the Genius Bridge brand ("bridge" between you and your Mac's storage). Bundle ID: `com.geniusbridge.SpaceBridge`. To rename, edit `APP`/`BUNDLE_ID` in `scripts/generate_xcodeproj.py`, the display name in `SpaceBridge/Resources/Info.plist`, and regenerate. Check trademark availability before you publish.
 
@@ -24,12 +24,6 @@ SpaceBridge is a native macOS app (Swift + SwiftUI) that shows exactly what is u
 | Search | Uses the index: `*.zip`, `node_modules`, `size > 1 GB`, `modified > 1 year ago`, `ext:mov`, `in:Downloads`, `kind:folder`, `app:Chrome` |
 | Storage Access | Per-location access status, Full Disk Access detection, Open System Settings |
 
-## Free and Pro
-
-The free tier covers scanning, the dashboard, Largest Files (up to Top 100), Largest Folders, Applications, Running Apps, Memory, CPU and basic search. **SpaceBridge Pro** ($99.99/year, with a 14-day free trial) adds one-click Cleanup, Duplicates, Developer Storage, advanced search, Top 500/custom lists, external drives, per-app storage breakdown and CSV export.
-
-Licensing goes through Lemon Squeezy, which acts as merchant of record and collects US sales tax. Before release, put your store values in `ProConfiguration` (`Services/LicenseService.swift`). See **[MONETIZATION.md](MONETIZATION.md)** for pricing, payment setup, legal pages and the US go-to-market plan.
-
 ## iPhone, iPad and Apple Watch
 
 The same Xcode project contains **SpaceBridgeMobile** (iPhone and iPad, iOS 17+) and **SpaceBridgeWatch** (watchOS 10+, installed together with the iPhone app).
@@ -42,19 +36,16 @@ iOS keeps every app sandboxed, so the mobile apps can't scan the whole device or
 | Photos & Videos | Largest videos and items, screenshots, likely duplicates (same type, dimensions, byte size and capture second). Deletion goes through iOS, which asks again and keeps items in Recently Deleted for 30 days |
 | Files | Largest files in any folder you pick in the Files app (iCloud Drive, On My iPhone, USB drives) |
 | Device | Whole-device RAM, wired and compressed memory, CPU %, battery, thermal state, Low Power Mode, and SpaceBridge's own memory |
-| Tips, Privacy, Settings | Storage tips, the privacy promise, Pro status and Restore Purchases |
-| Apple Watch | iPhone storage gauge, what can be freed (Pro), and the watch's own storage and battery. The summary travels directly from iPhone to Watch over WatchConnectivity and contains totals only |
+| Tips, Privacy, Settings | Storage tips and the privacy promise |
+| Apple Watch | iPhone storage gauge, what can be freed, and the watch's own storage and battery. The summary travels directly from iPhone to Watch over WatchConnectivity and contains totals only |
 
 Layout: tabs on iPhone, a sidebar on iPad.
-
-**Pro on iOS** uses StoreKit 2 auto-renewable subscriptions, because Apple requires in-app purchase for App Store apps, and Apple's `SubscriptionStoreView` for the purchase screen. Create the subscription group and the products `com.geniusbridge.spacebridge.pro.yearly` and `…pro.monthly` in App Store Connect, and set prices there. Mac (Lemon Squeezy) and iOS (App Store) Pro are separate purchases.
 
 **Running the mobile apps:**
 1. Select the **SpaceBridgeMobile** scheme and an iPhone or iPad simulator (or your device).
 2. Press ⌘R.
 3. For a real device, choose your Team in *Signing & Capabilities* for both SpaceBridgeMobile and SpaceBridgeWatch.
-4. To test purchases without App Store Connect: File ▸ New ▸ File ▸ StoreKit Configuration File, add the two product IDs, then select that file in Scheme ▸ Run ▸ Options ▸ StoreKit Configuration.
-5. For the watch, select the **SpaceBridgeWatch** scheme with a paired watch simulator.
+4. For the watch, select the **SpaceBridgeWatch** scheme with a paired watch simulator.
 
 ## Safety model
 
@@ -176,7 +167,7 @@ This produces a compressed drag-to-Applications image, using only `hdiutil`.
 
 ## Privacy
 
-SpaceBridge works offline and your data stays on this Mac. It does not upload your files or filesystem information, and no one, including the developer, can see or share it. The only network request in the app is the Pro license check, which sends the license key and a random instance ID, nothing else. The scan cache (`~/Library/Application Support/SpaceBridge/ScanCache.sqlite`) holds only names, paths, sizes, dates and types, never contents. You can clear it in Settings.
+SpaceBridge works offline and your data stays on this Mac. It does not upload your files or filesystem information, and no one, including the developer, can see or share it. SpaceBridge makes no network connections at all. The scan cache (`~/Library/Application Support/SpaceBridge/ScanCache.sqlite`) holds only names, paths, sizes, dates and types, never contents. You can clear it in Settings.
 
 ## Regenerating the Xcode project
 

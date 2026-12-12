@@ -45,10 +45,8 @@ final class MobileModel {
     var folderURL: URL?
     var folderReport: FolderScanReport?
     var isScanningFolder = false
-    var showPaywall = false
     var errorMessage: String?
 
-    let pro = MobileProStore()
     @ObservationIgnored private var photoTask: Task<Void, Never>?
 
     init() {
@@ -60,11 +58,6 @@ final class MobileModel {
     func refreshStorage() {
         storage = DeviceInfoService.storage()
         pushWatchSummary()
-    }
-
-    /// Runs `action` with Pro, otherwise shows the subscription screen.
-    func requirePro(_ action: () -> Void) {
-        if pro.isPro { action() } else { showPaywall = true }
     }
 
     func analyzePhotos() {
@@ -125,7 +118,6 @@ final class MobileModel {
             photoLibraryBytes: report?.totalBytes,
             reclaimableBytes: report.map { $0.duplicateSavings + $0.screenshotBytes },
             duplicateCount: report.map { $0.duplicateGroups.reduce(0) { $0 + $1.items.count - 1 } },
-            largeVideoCount: report?.largestVideos.filter { ($0.bytes ?? 0) > 500_000_000 }.count,
-            isPro: pro.isPro))
+            largeVideoCount: report?.largestVideos.filter { ($0.bytes ?? 0) > 500_000_000 }.count))
     }
 }

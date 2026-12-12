@@ -223,12 +223,7 @@ struct AppDetailView: View {
                     }
                 }
                 SectionCard("Storage Breakdown", systemImage: "chart.bar.doc.horizontal") {
-                    if !model.pro.isUnlocked(.appStorageBreakdown) {
-                        Text("See how much data, cache and logs this app keeps in ~/Library.").foregroundStyle(.secondary)
-                        Button { model.showPaywall(.appStorageBreakdown) } label: {
-                            HStack { Text("Unlock with Pro"); ProBadge() }
-                        }
-                    } else if let breakdown {
+                    if let breakdown {
                         let bundle = bundleSize?.allocatedSize ?? 0
                         metric("Application", ByteFormatter.string(bundle), note: nil)
                         ForEach(breakdown.entries) { entry in
@@ -275,9 +270,7 @@ struct AppDetailView: View {
             }
             .padding(16)
         }
-        .task(id: "\(app.path)|\(model.pro.isPro)") {
-            if model.pro.isUnlocked(.appStorageBreakdown) { await loadBreakdown() }
-        }
+        .task(id: app.path) { await loadBreakdown() }
         .confirmationDialog(confirmQuit?.force == true ? "Force quit \(app.name)?" : "Quit \(app.name)?",
                             isPresented: Binding(get: { confirmQuit != nil }, set: { if !$0 { confirmQuit = nil } })) {
             if let pending = confirmQuit {
