@@ -70,7 +70,7 @@ enum PhotoLibraryAnalyzer {
         }.value
     }
 
-    private static func analyzeSync(progress: @Sendable (Double) -> Void) -> PhotoLibraryReport {
+    private static func analyzeSync(progress: @escaping @Sendable (Double) -> Void) -> PhotoLibraryReport {
         var report = PhotoLibraryReport()
         let options = PHFetchOptions()
         options.includeAssetSourceTypes = [.typeUserLibrary, .typeCloudShared, .typeiTunesSynced]

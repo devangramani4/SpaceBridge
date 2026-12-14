@@ -56,7 +56,7 @@ struct LogFilesView: View {
     }
 
     @AppStorage("logFilesAge") private var ageRaw = Age.month.rawValue
-    @AppStorage("logFilesMinimumSize") private var minimumRaw = MinimumSize.any.rawValue
+    @AppStorage("logFilesMinimumSize") private var minimumRaw = Int(MinimumSize.any.rawValue)
     @State private var kind: Kind = .all
     @State private var rows: [LogRow] = []
     @State private var marked = ImportantMarks.all()
@@ -65,7 +65,7 @@ struct LogFilesView: View {
     @State private var isLoading = false
 
     private var age: Age { Age(rawValue: ageRaw) ?? .month }
-    private var minimum: MinimumSize { MinimumSize(rawValue: minimumRaw) ?? .any }
+    private var minimum: MinimumSize { MinimumSize(rawValue: Int64(minimumRaw)) ?? .any }
 
     private var visible: [LogRow] {
         let filtered: [LogRow]
@@ -114,7 +114,7 @@ struct LogFilesView: View {
             }
             .pickerStyle(.menu).labelsHidden().fixedSize()
             Picker("Size", selection: $minimumRaw) {
-                ForEach(MinimumSize.allCases) { Text($0.title).tag($0.rawValue) }
+                ForEach(MinimumSize.allCases) { Text($0.title).tag(Int($0.rawValue)) }
             }
             .pickerStyle(.menu).labelsHidden().fixedSize()
             Picker("Kind", selection: $kind) {

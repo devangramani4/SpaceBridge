@@ -589,6 +589,14 @@ actor StorageDatabase {
         return try db.query("SELECT id, started, finished, status, roots, files, folders, bytes, new_files, changed_files, deleted_files FROM scans WHERE status = 'completed' ORDER BY id DESC LIMIT 1", map: Self.mapScan).first
     }
 
+    /// Indexes added after the first release. Built here, off the main thread, because on a large existing cache
+    /// building one reads the whole table once (doing it in `migrate`, during app launch, would freeze the window).
+    func ensureIndexes() throws {
+        try commit()
+        // Lets `totals()` count restricted folders without reading every folder row at launch.
+        try db.execute("CREATE INDEX IF NOT EXISTS folders_restricted ON folders(id) WHERE restricted = 1;")
+    }
+
     /// Marks scans left "running" by a previous app session (e.g. after a crash) as cancelled.
     func recoverInterruptedScans() throws {
         try commit()

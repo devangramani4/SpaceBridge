@@ -52,6 +52,7 @@
 		0EEF315081F9EF3F3CC29A30 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AnalyzerTests.swift; sourceTree = "<group>"; };
 		10617F4D25E83E3528D84F57 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Sysctl.swift; sourceTree = "<group>"; };
 		10C86EFF33D2B0426E2ADDA5 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MetricCard.swift; sourceTree = "<group>"; };
+		139D9D8EB79DA607B86C9AFE = {isa = PBXBuildFile; fileRef = 8C11498503D44CCB96EEF841 /* PhotoLibraryAnalyzer.swift */; };
 		145B58AD8B38A88698AC6A58 = {isa = XCBuildConfiguration; buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				CODE_SIGN_IDENTITY = "-";
@@ -274,6 +275,7 @@
 		6A1C64D2D14B1F5DBEB9FE67 = {isa = PBXBuildFile; fileRef = 14A0FD112D31E69A79983111 /* FileScannerTests.swift */; };
 		6ABFC852C0756A085C7D8CA0 = {isa = PBXGroup; children = (
 				5C29522281B6A1EBBD6654A8 /* AppModel.swift */,
+				C3F2926AE5C1F7A78FD132E8 /* PhotosModel.swift */,
 				17CB470B94EBF2B51A3149AB /* SpaceBridgeApp.swift */,
 			); path = App; sourceTree = "<group>"; };
 		6C2BAA23C910C013F80A7EA9 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FileActions.swift; sourceTree = "<group>"; };
@@ -293,6 +295,8 @@
 				55CDBFC8D461FF73DFF0287B /* Assets.xcassets */,
 			); path = Resources; sourceTree = "<group>"; };
 		77E7EDED509033400513FB0D = {isa = PBXBuildFile; fileRef = 24106A96F28CE72A88BB66B1 /* StorageView.swift */; };
+		7B32CAAFB00FCBDB9852FAD8 = {isa = PBXBuildFile; fileRef = C3F2926AE5C1F7A78FD132E8 /* PhotosModel.swift */; };
+		7B6C6C74B74DC363F7677677 = {isa = PBXBuildFile; fileRef = AC03E7C5C6E93AF92CE68F8D /* PhotoIntelligence.swift */; };
 		7BA9BC3E9543F88F3FDC2B8A = {isa = PBXBuildFile; fileRef = 89098DEE3BADB59F385ECB93 /* SettingsView.swift */; };
 		7C2907443E304B92F55DD58D = {isa = PBXBuildFile; fileRef = C317F63A2AC8A46EC047F484 /* SearchView.swift */; };
 		7F8788CF1C3DC788CC0086D6 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PrivacyView.swift; sourceTree = "<group>"; };
@@ -496,6 +500,7 @@
 		C248DF4CDB633D39BD9A1C68 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhotoOrganizerViews.swift; sourceTree = "<group>"; };
 		C317F63A2AC8A46EC047F484 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SearchView.swift; sourceTree = "<group>"; };
 		C3563B4C285947C05E07C89C = {isa = PBXBuildFile; fileRef = 941E8206807EC8B426C496DB /* MobileOverviewView.swift */; };
+		C3F2926AE5C1F7A78FD132E8 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhotosModel.swift; sourceTree = "<group>"; };
 		C40738EFDCFEC2B1CAD6FA2C = {isa = PBXBuildFile; fileRef = DE32AD2324D19738ECBCD9B0 /* CPUMonitor.swift */; };
 		C4EAAED2074D967EB38E5ED1 = {isa = XCBuildConfiguration; buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
@@ -549,6 +554,7 @@
 				5D621A5D473978B766FA7B11 /* LogFilesView.swift */,
 				B17A8992EADC9B7A40DE009A /* MemoryView.swift */,
 				FFA604BB5FAE2E2D242532DA /* PermissionsView.swift */,
+				E3CF73C61F28B7CA395888D2 /* PhotosView.swift */,
 				7F8788CF1C3DC788CC0086D6 /* PrivacyView.swift */,
 				ED22AEB42D0CEE410A96FA57 /* RunningAppsView.swift */,
 				C317F63A2AC8A46EC047F484 /* SearchView.swift */,
@@ -560,6 +566,7 @@
 		D42598F3B77D976D2E098E68 = {isa = PBXBuildFile; fileRef = DEC71CFCEE1ED1F8139EC070 /* FileItem.swift */; };
 		D43110FDBFA9B6CD47D9616B = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ApplicationsView.swift; sourceTree = "<group>"; };
 		D46AFA7114D165C37D452F48 = {isa = PBXBuildFile; fileRef = 4B9C8EF23FFD204CE0E79CB5 /* DuplicateScanner.swift */; };
+		D90BF4C63411131B8F249AF1 = {isa = PBXBuildFile; fileRef = E3CF73C61F28B7CA395888D2 /* PhotosView.swift */; };
 		D92CDEDDC37B1C8F175C5818 = {isa = XCBuildConfiguration; buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				CODE_SIGN_IDENTITY = "-";
@@ -607,6 +614,7 @@
 		DFCAC14BD16A62E598EE7A0D = {isa = PBXBuildFile; fileRef = 10617F4D25E83E3528D84F57 /* Sysctl.swift */; };
 		E0F291E0218E9D9A34F7DCF6 = {isa = PBXBuildFile; fileRef = D115C977CA026F47DAA0FDE5 /* LogFileService.swift */; };
 		E135A2319E3AD42DA4B15AA2 = {isa = PBXBuildFile; fileRef = 0BAD83D202748485816BCAA9 /* DeviceInfoService.swift */; };
+		E3CF73C61F28B7CA395888D2 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhotosView.swift; sourceTree = "<group>"; };
 		E584137891C73316C6A247A7 = {isa = PBXGroup; children = (
 				4EED63C58ACA27944495AC5F /* ApplicationInfo.swift */,
 				DEC71CFCEE1ED1F8139EC070 /* FileItem.swift */,
@@ -630,6 +638,7 @@
 		F019F6ABA056AE8A0AA7CA97 = {isa = PBXBuildFile; fileRef = FFA604BB5FAE2E2D242532DA /* PermissionsView.swift */; };
 		F3290634AE1AB5A42AD14529 = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (
 				BECC10515A985F012D894E04 /* AppModel.swift in Sources */,
+				7B32CAAFB00FCBDB9852FAD8 /* PhotosModel.swift in Sources */,
 				3DEAD2295ADD7FE0DC1A5DBE /* SpaceBridgeApp.swift in Sources */,
 				BBE321349C8E56CA77805CB9 /* FileTable.swift in Sources */,
 				DF3ED5FC66AA4EB99AEAD01E /* FolderTree.swift in Sources */,
@@ -676,12 +685,15 @@
 				717A450FAFA1B62EDB61BB3F /* LogFilesView.swift in Sources */,
 				66E7907266602C73B6F59D85 /* MemoryView.swift in Sources */,
 				F019F6ABA056AE8A0AA7CA97 /* PermissionsView.swift in Sources */,
+				D90BF4C63411131B8F249AF1 /* PhotosView.swift in Sources */,
 				348BF755A6BD6059C4816786 /* PrivacyView.swift in Sources */,
 				43795B73FAA3824B1D52CB88 /* RunningAppsView.swift in Sources */,
 				7C2907443E304B92F55DD58D /* SearchView.swift in Sources */,
 				7BA9BC3E9543F88F3FDC2B8A /* SettingsView.swift in Sources */,
 				77E7EDED509033400513FB0D /* StorageView.swift in Sources */,
 				673D3156D2835F926F92293D /* SupportView.swift in Sources */,
+				139D9D8EB79DA607B86C9AFE /* PhotoLibraryAnalyzer.swift in Sources */,
+				7B6C6C74B74DC363F7677677 /* PhotoIntelligence.swift in Sources */,
 			); runOnlyForDeploymentPostprocessing = 0; };
 		F37E7F8E5C0304752645794C = {isa = PBXGroup; children = (
 				921FCB4125B27C499AF87C2B /* Assets.xcassets */,

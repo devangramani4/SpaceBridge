@@ -32,6 +32,8 @@
 	<string>NSApplication</string>
 	<key>NSSupportsAutomaticTermination</key>
 	<false/>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>SpaceBridge looks at your Photos library to show what uses space, sort screenshots and group photos by face. Everything runs on this Mac and nothing is sent anywhere.</string>
 	<key>NSDocumentsFolderUsageDescription</key>
 	<string>SpaceBridge reads file sizes and dates in your Documents folder to show what uses disk space. Nothing leaves your Mac.</string>
 	<key>NSDesktopFolderUsageDescription</key>

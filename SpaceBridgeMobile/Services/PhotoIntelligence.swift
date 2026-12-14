@@ -1,7 +1,15 @@
 import Foundation
+import ImageIO
 import Photos
-import UIKit
+import UniformTypeIdentifiers
 import Vision
+#if canImport(UIKit)
+import UIKit
+#else
+import AppKit
+#endif
+
+// Shared by the iPhone/iPad app and the Mac app.
 
 // On-device photo understanding with Apple's Vision framework.
 // Nothing here uses the network: images come from the local library (iCloud downloads are off),
@@ -96,7 +104,11 @@ enum PhotoClassifier {
         var result: CGImage?
         PHImageManager.default().requestImage(for: asset, targetSize: CGSize(width: maxDimension, height: maxDimension),
                                               contentMode: .aspectFit, options: options) { image, _ in
+            #if canImport(UIKit)
             result = image?.cgImage
+            #else
+            result = image?.cgImage(forProposedRect: nil, context: nil, hints: nil)
+            #endif
         }
         return result
     }
@@ -208,10 +220,19 @@ enum FaceGrouper {
         return request.results?.first
     }
 
+    /// 120×120 JPEG of a face crop (Core Graphics, so it works on iPhone and Mac).
     static func thumbnailData(_ image: CGImage) -> Data? {
-        let size = CGSize(width: 120, height: 120)
-        let renderer = UIGraphicsImageRenderer(size: size)
-        let resized = renderer.image { _ in UIImage(cgImage: image).draw(in: CGRect(origin: .zero, size: size)) }
-        return resized.jpegData(compressionQuality: 0.8)
+        let side = 120
+        guard let context = CGContext(data: nil, width: side, height: side, bitsPerComponent: 8, bytesPerRow: 0,
+                                      space: CGColorSpaceCreateDeviceRGB(),
+                                      bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue) else { return nil }
+        context.interpolationQuality = .high
+        context.draw(image, in: CGRect(x: 0, y: 0, width: side, height: side))
+        guard let resized = context.makeImage() else { return nil }
+        let data = NSMutableData()
+        guard let destination = CGImageDestinationCreateWithData(data, UTType.jpeg.identifier as CFString, 1, nil) else { return nil }
+        CGImageDestinationAddImage(destination, resized, [kCGImageDestinationLossyCompressionQuality: 0.8] as CFDictionary)
+        guard CGImageDestinationFinalize(destination) else { return nil }
+        return data as Data
     }
 }

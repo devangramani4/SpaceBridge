@@ -219,6 +219,9 @@ struct BrandGlow: View {
             Circle().fill(Color.purple.opacity(0.18)).frame(width: 220).blur(radius: 70).offset(x: 160, y: 30)
             Circle().fill(Color.teal.opacity(0.14)).frame(width: 180).blur(radius: 60).offset(x: 20, y: 80)
         }
+        // Fill the container so a clipShape applied by the caller matches the card, not the blobs' own small bounds
+        // (otherwise the blur is cut into a visible rounded box in the middle of the card).
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
         .allowsHitTesting(false)
     }
 }

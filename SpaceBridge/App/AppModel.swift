@@ -4,7 +4,7 @@ import SwiftUI
 
 enum SidebarItem: String, CaseIterable, Identifiable, Hashable {
     case dashboard, storage, largestFiles, largestFolders, applications, runningApps, memory, cpu
-    case developer, duplicates, cleanup, logFiles, search, permissions, privacy, settings, support
+    case developer, duplicates, photos, cleanup, logFiles, search, permissions, privacy, settings, support
 
     var id: String { rawValue }
 
@@ -20,6 +20,7 @@ enum SidebarItem: String, CaseIterable, Identifiable, Hashable {
         case .cpu: return "CPU"
         case .developer: return "Developer Storage"
         case .duplicates: return "Duplicates"
+        case .photos: return "Photos"
         case .cleanup: return "Cleanup"
         case .logFiles: return "Log Files"
         case .search: return "Search"
@@ -42,6 +43,7 @@ enum SidebarItem: String, CaseIterable, Identifiable, Hashable {
         case .cpu: return "cpu"
         case .developer: return "chevron.left.forwardslash.chevron.right"
         case .duplicates: return "square.on.square"
+        case .photos: return "photo.on.rectangle.angled"
         case .cleanup: return "sparkles"
         case .logFiles: return "doc.text.magnifyingglass"
         case .search: return "magnifyingglass"
@@ -54,7 +56,7 @@ enum SidebarItem: String, CaseIterable, Identifiable, Hashable {
 
     static let sections: [(title: String, items: [SidebarItem])] = [
         ("Overview", [.dashboard, .storage]),
-        ("Disk", [.largestFiles, .largestFolders, .developer, .duplicates, .cleanup, .logFiles, .search]),
+        ("Disk", [.largestFiles, .largestFolders, .developer, .duplicates, .photos, .cleanup, .logFiles, .search]),
         ("System", [.applications, .runningApps, .memory, .cpu]),
         ("Preferences", [.permissions, .privacy, .settings, .support]),
     ]
@@ -110,6 +112,7 @@ final class AppModel {
     let scan: ScanCoordinator
     let monitor = SystemMonitorStore()
     let apps = ApplicationsStore()
+    let photos = PhotosModel()
 
     init(database: StorageDatabase? = nil) {
         var resolved = database
@@ -202,6 +205,7 @@ final class ScanCoordinator {
     func loadInitial() async {
         guard let database, !isLoaded else { return }
         try? await database.recoverInterruptedScans()
+        try? await database.ensureIndexes()
         await refreshSummary()
         if let last = summary.lastScan, last.status == .cancelled {
             resumableScanID = last.id

@@ -25,6 +25,8 @@ WATCH_DEPLOYMENT = "10.0"
 CROSS_PLATFORM_FILES = ["SpaceBridge/Utilities/ByteFormatter.swift"]
 # Shared with the iPhone/iPad app only (uses hover and scroll APIs watchOS lacks).
 MOBILE_ONLY_FILES = ["SpaceBridge/Components/Motion.swift"]
+# Files from the iPhone app that are also compiled into the Mac app (Photos library analysis and organizing).
+MAC_FROM_MOBILE_FILES = ["SpaceBridgeMobile/Services/PhotoLibraryAnalyzer.swift", "SpaceBridgeMobile/Services/PhotoIntelligence.swift"]
 BUNDLE_ID = "com.geniusbridge.SpaceBridge"
 DEPLOYMENT = "14.0"
 MARKETING_VERSION = "1.0.0"
@@ -113,6 +115,7 @@ def extra_sources(target, files=None):
 
 mobile_sources += mobile_shared + extra_sources(MOBILE) + extra_sources(MOBILE, MOBILE_ONLY_FILES)
 watch_sources += watch_shared + extra_sources(WATCH)
+app_sources += extra_sources(APP, MAC_FROM_MOBILE_FILES)
 
 # Products
 app_product = oid("product", APP)

@@ -64,9 +64,9 @@ enum DeviceInfoService {
             }
             if status == KERN_SUCCESS {
                 let page = UInt64(pageSize)
-                let internal = UInt64(stats.internal_page_count)
+                let internalPages = UInt64(stats.internal_page_count)
                 let purgeable = UInt64(stats.purgeable_count)
-                let app = internal > purgeable ? internal - purgeable : 0
+                let app = internalPages > purgeable ? internalPages - purgeable : 0
                 let wired = UInt64(stats.wire_count) * page
                 let compressed = UInt64(stats.compressor_page_count) * page
                 result.wired = wired
