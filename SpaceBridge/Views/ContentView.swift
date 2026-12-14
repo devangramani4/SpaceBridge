@@ -76,6 +76,7 @@ private struct DetailRouter: View {
         case .developer: DeveloperStorageView()
         case .duplicates: DuplicateView()
         case .cleanup: CleanupView()
+        case .logFiles: LogFilesView()
         case .search: SearchView()
         case .permissions: PermissionsView()
         case .privacy: PrivacyView()

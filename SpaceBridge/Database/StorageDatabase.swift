@@ -472,6 +472,27 @@ actor StorageDatabase {
             """, values, map: Self.mapFile)
     }
 
+    /// Log files from the index: known log extensions, rotated logs (name.log.1, name.log.0.gz)
+    /// and anything inside a Library/Logs folder. Symlinks are excluded.
+    func logFiles(extensions: [String], modifiedBefore: Date?, minimumSize: Int64, limit: Int) throws -> [FileItem] {
+        try commit()
+        let placeholders = Array(repeating: "?", count: max(extensions.count, 1)).joined(separator: ", ")
+        var values: [SQLValue] = extensions.isEmpty ? [.text("")] : extensions.map { .text($0.lowercased()) }
+        var sql = """
+            SELECT \(Self.fileColumns) FROM files f JOIN folders d ON d.id = f.folder_id
+            WHERE (f.ext IN (\(placeholders)) OR lower(f.name) LIKE '%.log.%' OR d.path LIKE '%/Library/Logs%')
+              AND (f.flags & \(FileItem.Flags.symlink.rawValue)) = 0 AND f.alloc >= ?
+            """
+        values.append(.int(minimumSize))
+        if let modifiedBefore {
+            sql += " AND f.modified < ?"
+            values.append(.double(modifiedBefore.timeIntervalSince1970))
+        }
+        sql += " ORDER BY f.alloc DESC LIMIT ?"
+        values.append(.integer(limit))
+        return try db.query(sql, values, map: Self.mapFile)
+    }
+
     func recentLargeFiles(since: Date, minimumSize: Int64, limit: Int) throws -> [FileItem] {
         try commit()
         return try db.query("""

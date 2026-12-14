@@ -9,6 +9,8 @@ import Foundation
 /// space is released immediately.
 enum LogFileService {
     static let logExtensions: Set<String> = ["log", "err", "out"]
+    /// Everything shown on the Log Files screen, including crash and diagnostic reports.
+    static let allLogExtensions: [String] = ["log", "err", "out", "ips", "crash", "diag", "hang", "spin", "panic"]
     static let minimumSize: Int64 = 200_000_000
 
     /// Folders where server and tool logs usually live, checked directly so results appear even
@@ -105,5 +107,61 @@ enum LogFileService {
             throw EmptyError.failed(String(cString: strerror(errno)))
         }
         return entry.allocatedSize
+    }
+}
+
+// MARK: - Importance
+
+/// Why a log file should be kept. Important files are never offered for removal.
+enum LogImportance: Equatable, Sendable {
+    case removable
+    case important(String)
+
+    var isImportant: Bool { if case .important = self { return true } else { return false } }
+    var reason: String? { if case .important(let reason) = self { return reason } else { return nil } }
+}
+
+/// Files the user marked as Important (stored locally in preferences, paths only).
+enum ImportantMarks {
+    private static let key = "importantFilePaths"
+
+    static func all() -> Set<String> {
+        Set(UserDefaults.standard.stringArray(forKey: key) ?? [])
+    }
+
+    static func contains(_ path: String) -> Bool { all().contains(path) }
+
+    static func set(_ path: String, important: Bool) {
+        var paths = all()
+        if important { paths.insert(path) } else { paths.remove(path) }
+        UserDefaults.standard.set(Array(paths).sorted(), forKey: key)
+    }
+}
+
+extension LogFileService {
+    /// Folders holding database files whose "logs" are part of the data (transaction / redo logs).
+    static let databaseFolderMarkers = ["/mysql/", "/mariadb/", "/postgres", "/pg_wal/", "/pg_xlog/", "/mongodb/", "/journal/", "/redis/"]
+    static let crashReportExtensions: Set<String> = ["ips", "crash", "panic", "diag", "hang", "spin"]
+
+    /// Decides whether a log file is important. Checked in order; the first match wins.
+    static func importance(of file: FileItem, marked: Set<String>, now: Date = Date()) -> LogImportance {
+        if marked.contains(file.path) {
+            return .important("You marked this file as Important.")
+        }
+        if case .protected(let reason) = SecurityUtils.evaluate(path: file.path, checkFileSystem: false) {
+            return .important(reason)
+        }
+        let lowerPath = file.path.lowercased()
+        let isServerErrorLog = file.fileExtension == "err"
+        if !isServerErrorLog, databaseFolderMarkers.contains(where: { lowerPath.contains($0) }) {
+            return .important("Database transaction log. Removing it can corrupt the database.")
+        }
+        if let modified = file.modified, now.timeIntervalSince(modified) < 2 * 86_400 {
+            return .important("In use: written in the last 2 days. A program may still need it.")
+        }
+        if crashReportExtensions.contains(file.fileExtension), let modified = file.modified, now.timeIntervalSince(modified) < 30 * 86_400 {
+            return .important("Recent crash report. Keep it if you're troubleshooting or reporting a bug.")
+        }
+        return .removable
     }
 }

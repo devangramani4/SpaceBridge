@@ -226,3 +226,38 @@ final class LogFileServiceTests: XCTestCase {
         XCTAssertTrue(LogFileService.knownLogFolders().contains("/usr/local/var/mysql"))
     }
 }
+
+final class LogImportanceTests: XCTestCase {
+    private func log(_ path: String, ext: String, daysOld: Double) -> FileItem {
+        FileItem(id: 1, name: path.lastPathComponentString, folderPath: path.deletingLastPathComponentString, fileExtension: ext,
+                 size: 1_000, allocatedSize: 4_096, created: nil, modified: Date().addingTimeInterval(-daysOld * 86_400),
+                 accessed: nil, flags: [], category: .logs)
+    }
+
+    func testOldAppLogIsRemovable() {
+        let file = log(NSHomeDirectory() + "/Library/Logs/SomeApp/old.log", ext: "log", daysOld: 60)
+        XCTAssertEqual(LogFileService.importance(of: file, marked: []), .removable)
+    }
+
+    func testImportantCases() {
+        let inUse = log(NSHomeDirectory() + "/Library/Logs/SomeApp/today.log", ext: "log", daysOld: 0.5)
+        XCTAssertTrue(LogFileService.importance(of: inUse, marked: []).isImportant, "recently written")
+
+        let system = log("/private/var/log/system.log", ext: "log", daysOld: 90)
+        XCTAssertTrue(LogFileService.importance(of: system, marked: []).isImportant, "protected by macOS")
+
+        let database = log("/opt/homebrew/var/mysql/binlog.000012.log", ext: "log", daysOld: 90)
+        XCTAssertTrue(LogFileService.importance(of: database, marked: []).isImportant, "database log")
+
+        let crash = log(NSHomeDirectory() + "/Library/Logs/DiagnosticReports/App.ips", ext: "ips", daysOld: 5)
+        XCTAssertTrue(LogFileService.importance(of: crash, marked: []).isImportant, "recent crash report")
+
+        let old = log(NSHomeDirectory() + "/Library/Logs/SomeApp/old.log", ext: "log", daysOld: 60)
+        XCTAssertTrue(LogFileService.importance(of: old, marked: [old.path]).isImportant, "marked by the user")
+    }
+
+    func testMySQLErrorLogIsNotTreatedAsDatabaseData() {
+        let errorLog = log("/opt/homebrew/var/mysql/Devangs-MacBook-Pro.local.err", ext: "err", daysOld: 60)
+        XCTAssertEqual(LogFileService.importance(of: errorLog, marked: []), .removable)
+    }
+}

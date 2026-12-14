@@ -4,7 +4,7 @@ import SwiftUI
 
 enum SidebarItem: String, CaseIterable, Identifiable, Hashable {
     case dashboard, storage, largestFiles, largestFolders, applications, runningApps, memory, cpu
-    case developer, duplicates, cleanup, search, permissions, privacy, settings
+    case developer, duplicates, cleanup, logFiles, search, permissions, privacy, settings
 
     var id: String { rawValue }
 
@@ -21,6 +21,7 @@ enum SidebarItem: String, CaseIterable, Identifiable, Hashable {
         case .developer: return "Developer Storage"
         case .duplicates: return "Duplicates"
         case .cleanup: return "Cleanup"
+        case .logFiles: return "Log Files"
         case .search: return "Search"
         case .permissions: return "Storage Access"
         case .privacy: return "Privacy"
@@ -41,6 +42,7 @@ enum SidebarItem: String, CaseIterable, Identifiable, Hashable {
         case .developer: return "chevron.left.forwardslash.chevron.right"
         case .duplicates: return "square.on.square"
         case .cleanup: return "sparkles"
+        case .logFiles: return "doc.text.magnifyingglass"
         case .search: return "magnifyingglass"
         case .permissions: return "lock.shield"
         case .privacy: return "hand.raised"
@@ -50,7 +52,7 @@ enum SidebarItem: String, CaseIterable, Identifiable, Hashable {
 
     static let sections: [(title: String, items: [SidebarItem])] = [
         ("Overview", [.dashboard, .storage]),
-        ("Disk", [.largestFiles, .largestFolders, .developer, .duplicates, .cleanup, .search]),
+        ("Disk", [.largestFiles, .largestFolders, .developer, .duplicates, .cleanup, .logFiles, .search]),
         ("System", [.applications, .runningApps, .memory, .cpu]),
         ("Preferences", [.permissions, .privacy, .settings]),
     ]
@@ -145,10 +147,13 @@ final class AppModel {
 
     /// Opens the confirmation sheet. Nothing is moved until the user confirms.
     func requestTrash(_ candidates: [TrashCandidate]) {
-        let allowed = candidates.filter { SecurityUtils.evaluate(path: $0.path).allowsDestructiveActions }
+        let marked = ImportantMarks.all()
+        let allowed = candidates.filter { !marked.contains($0.path) && SecurityUtils.evaluate(path: $0.path).allowsDestructiveActions }
         guard !allowed.isEmpty else {
-            alert = AppAlert(title: SecurityUtils.protectedLabel,
-                             message: candidates.first.flatMap { SecurityUtils.evaluate(path: $0.path).message } ?? "This item can't be moved to the Trash.")
+            let firstMarked = candidates.contains { marked.contains($0.path) }
+            alert = AppAlert(title: firstMarked ? "Marked as Important" : SecurityUtils.protectedLabel,
+                             message: firstMarked ? "Remove the Important mark first if you really want to delete this file."
+                                : candidates.first.flatMap { SecurityUtils.evaluate(path: $0.path).message } ?? "This item can't be moved to the Trash.")
             return
         }
         trashRequest = TrashRequest(candidates: allowed)

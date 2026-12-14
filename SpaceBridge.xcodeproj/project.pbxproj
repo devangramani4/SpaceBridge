@@ -237,6 +237,7 @@
 				TARGETED_DEVICE_FAMILY = "1,2";
 			}; name = Release; };
 		5C29522281B6A1EBBD6654A8 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppModel.swift; sourceTree = "<group>"; };
+		5D621A5D473978B766FA7B11 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LogFilesView.swift; sourceTree = "<group>"; };
 		5F6056D40BA1A6742D7ABEF6 = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (
 				A59F7C8DC6B7CEF038BFCA71 /* Assets.xcassets in Resources */,
 			); runOnlyForDeploymentPostprocessing = 0; };
@@ -278,6 +279,7 @@
 				10617F4D25E83E3528D84F57 /* Sysctl.swift */,
 			); path = Utilities; sourceTree = "<group>"; };
 		715C625E37037BE819827E75 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FolderItem.swift; sourceTree = "<group>"; };
+		717A450FAFA1B62EDB61BB3F = {isa = PBXBuildFile; fileRef = 5D621A5D473978B766FA7B11 /* LogFilesView.swift */; };
 		7516DF397429543F2D774498 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProcessInfo.swift; sourceTree = "<group>"; };
 		75F2B64018BE45A57C1BFC75 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ApplicationScanner.swift; sourceTree = "<group>"; };
 		76C4A936B47C3B0401806F1E = {isa = PBXGroup; children = (
@@ -530,6 +532,7 @@
 				C869AA120DDF9E2E93B2EABE /* DuplicateView.swift */,
 				A70EB05EDE90D3F51906E875 /* LargestFilesView.swift */,
 				807EDAB3D2314A66FA171482 /* LargestFoldersView.swift */,
+				5D621A5D473978B766FA7B11 /* LogFilesView.swift */,
 				B17A8992EADC9B7A40DE009A /* MemoryView.swift */,
 				FFA604BB5FAE2E2D242532DA /* PermissionsView.swift */,
 				7F8788CF1C3DC788CC0086D6 /* PrivacyView.swift */,
@@ -655,6 +658,7 @@
 				423F38A7A6D10F878CCEEE41 /* DuplicateView.swift in Sources */,
 				3AAFEC902E217D5415D98CD2 /* LargestFilesView.swift in Sources */,
 				9F238A90D1CEA45B9C87ADFF /* LargestFoldersView.swift in Sources */,
+				717A450FAFA1B62EDB61BB3F /* LogFilesView.swift in Sources */,
 				66E7907266602C73B6F59D85 /* MemoryView.swift in Sources */,
 				F019F6ABA056AE8A0AA7CA97 /* PermissionsView.swift in Sources */,
 				348BF755A6BD6059C4816786 /* PrivacyView.swift in Sources */,
