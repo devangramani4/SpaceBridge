@@ -90,13 +90,21 @@ struct ScanToolbar: ToolbarContent {
     var body: some ToolbarContent {
         ToolbarItemGroup(placement: .primaryAction) {
             if model.scan.isScanning {
-                PulseRings(active: !model.scan.isPaused).scaleEffect(0.7)
+                // No spinner here: in the grouped toolbar it gets squeezed against the rounded
+                // edge. Progress is shown in the sidebar footer and on the Dashboard instead.
                 Button {
                     model.scan.isPaused ? model.scan.resume() : model.scan.pause()
                 } label: {
-                    Label(model.scan.isPaused ? "Continue" : "Pause", systemImage: model.scan.isPaused ? "play.fill" : "pause.fill")
+                    Label {
+                        Text(model.scan.isPaused ? "Continue" : "Pause")
+                    } icon: {
+                        Image(systemName: model.scan.isPaused ? "play.fill" : "pause.fill")
+                            .contentTransition(.symbolEffect(.replace))
+                    }
                 }
-                .help(model.scan.isPaused ? "Continue scanning" : "Pause scanning")
+                .help(model.scan.isPaused
+                      ? "Continue scanning"
+                      : "Pause scanning — \(model.scan.progress.filesScanned.formatted()) files so far")
                 Button(role: .cancel) {
                     model.scan.cancel()
                 } label: {
