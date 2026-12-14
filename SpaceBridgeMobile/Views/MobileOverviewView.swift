@@ -8,22 +8,27 @@ struct MobileOverviewView: View {
         ScrollView {
             VStack(spacing: 16) {
                 StorageRingCard(storage: model.storage)
+                    .appearAnimation(0)
                 if let report = model.photoReport {
                     LazyVGrid(columns: [GridItem(.adaptive(minimum: 150), spacing: 12)], spacing: 12) {
                         Tile(title: "Photo Library", value: ByteFormatter.string(report.totalBytes),
                              detail: "\(report.photoCount.formatted()) photos · \(report.videoCount.formatted()) videos", symbol: "photo.on.rectangle", tint: .pink)
+                            .appearAnimation(1)
                         Tile(title: "Videos", value: ByteFormatter.string(report.videoBytes), detail: "Usually the biggest win", symbol: "film", tint: .purple)
+                            .appearAnimation(2)
                         Tile(title: "Screenshots", value: ByteFormatter.string(report.screenshotBytes),
                              detail: "\(report.screenshotCount.formatted()) screenshots", symbol: "camera.viewfinder", tint: .orange)
+                            .appearAnimation(3)
                         Tile(title: "Duplicates", value: ByteFormatter.string(report.duplicateSavings),
                              detail: "\(report.duplicateGroups.count) groups to review", symbol: "square.on.square", tint: .blue)
+                            .appearAnimation(4)
                     }
                     if report.unknownSizeCount > 0 {
                         Text("iOS didn't report a size for \(report.unknownSizeCount.formatted()) items; they aren't included in the totals.")
                             .font(.caption).foregroundStyle(.secondary).frame(maxWidth: .infinity, alignment: .leading)
                     }
                 } else {
-                    AnalyzePhotosCard()
+                    AnalyzePhotosCard().appearAnimation(1)
                 }
                 CardView {
                     Label("What this app can see", systemImage: "info.circle").font(.headline)
@@ -41,6 +46,7 @@ struct MobileOverviewView: View {
 
 struct StorageRingCard: View {
     var storage: DeviceStorage?
+    @State private var shown = false
 
     var body: some View {
         CardView {
@@ -49,15 +55,19 @@ struct StorageRingCard: View {
                     ZStack {
                         Circle().stroke(.quaternary, lineWidth: 14)
                         Circle()
-                            .trim(from: 0, to: storage.usedFraction)
+                            .trim(from: 0, to: shown ? storage.usedFraction : 0)
                             .stroke(storage.usedFraction > 0.9 ? Color.red.gradient : Color.accentColor.gradient,
                                     style: StrokeStyle(lineWidth: 14, lineCap: .round))
                             .rotationEffect(.degrees(-90))
+                            .shadow(color: Color.accentColor.opacity(0.35), radius: 6)
                         VStack(spacing: 0) {
-                            Text(PercentFormatter.string(storage.usedFraction)).font(.title2.weight(.bold)).monospacedDigit()
+                            Text(PercentFormatter.string(shown ? storage.usedFraction : 0)).font(.title2.weight(.bold)).monospacedDigit()
+                                .contentTransition(.numericText(value: shown ? storage.usedFraction : 0))
                             Text("used").font(.caption).foregroundStyle(.secondary)
                         }
                     }
+                    .animation(Motion.reveal, value: shown)
+                    .onAppear { shown = true }
                     .frame(width: 110, height: 110)
                     VStack(alignment: .leading, spacing: 8) {
                         Text(UIDevice.current.model + " Storage").font(.headline)
@@ -77,7 +87,7 @@ struct StorageRingCard: View {
         HStack {
             Text(title).foregroundStyle(.secondary)
             Spacer()
-            Text(ByteFormatter.string(bytes)).monospacedDigit().fontWeight(.medium)
+            AnimatedBytes(bytes: bytes).fontWeight(.medium)
         }
         .font(.subheadline)
     }
@@ -93,6 +103,7 @@ struct AnalyzePhotosCard: View {
                 .font(.subheadline).foregroundStyle(.secondary)
             if model.isAnalyzingPhotos {
                 ProgressView(value: model.photoProgress) { Text("Analyzing…").font(.caption) }
+                    .animation(Motion.spring, value: model.photoProgress)
             } else if model.photoAccess == .denied || model.photoAccess == .restricted {
                 Text("Photos access is off. Turn it on in Settings ▸ SpaceBridge ▸ Photos.").font(.footnote).foregroundStyle(.orange)
                 Button("Open Settings") {
@@ -100,9 +111,10 @@ struct AnalyzePhotosCard: View {
                 }
             } else {
                 Button { model.analyzePhotos() } label: {
-                    Text("Analyze Library").frame(maxWidth: .infinity)
+                    Label("Analyze Library", systemImage: "sparkle.magnifyingglass").frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.borderedProminent).controlSize(.large)
+                .sensoryFeedback(.impact(weight: .light), trigger: model.isAnalyzingPhotos)
             }
         }
     }
@@ -119,6 +131,8 @@ struct Tile: View {
         VStack(alignment: .leading, spacing: 6) {
             Label(title, systemImage: symbol).font(.subheadline).foregroundStyle(tint)
             Text(value).font(.title2.weight(.semibold)).monospacedDigit().lineLimit(1).minimumScaleFactor(0.7)
+                .contentTransition(.numericText())
+                .animation(Motion.data, value: value)
             Text(detail).font(.caption).foregroundStyle(.secondary).lineLimit(2)
         }
         .padding(14)

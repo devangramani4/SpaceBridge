@@ -69,6 +69,7 @@ private struct PrivacyPoint: View {
         .frame(maxWidth: .infinity, minHeight: 110, alignment: .topLeading)
         .background(.background.secondary, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
         .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(.separator.opacity(0.6)))
+        .hoverLift(cornerRadius: 12, tint: tint)
     }
 }
 
@@ -80,13 +81,15 @@ struct WelcomeSheet: View {
     var body: some View {
         VStack(spacing: 18) {
             Image(nsImage: NSApp.applicationIconImage).resizable().frame(width: 88, height: 88)
-            Text("Welcome to SpaceBridge").font(.largeTitle.weight(.bold))
+                .shadow(color: .accentColor.opacity(0.4), radius: 16, y: 6)
+                .appearAnimation(0, distance: 24)
+            Text("Welcome to SpaceBridge").font(.largeTitle.weight(.bold)).appearAnimation(1)
             Text("See exactly what's using your Mac's storage, memory and CPU.").font(.title3).foregroundStyle(.secondary)
             VStack(alignment: .leading, spacing: 12) {
-                Label("Works 100% offline — scanning never uses the internet.", systemImage: "wifi.slash")
-                Label("Your files and file information never leave this Mac.", systemImage: "lock.shield")
-                Label("The developer can't see or share your data. No account, no tracking.", systemImage: "eye.slash")
-                Label("Nothing is deleted without asking you, and removals go to the Trash.", systemImage: "trash.slash")
+                Label("Works 100% offline — scanning never uses the internet.", systemImage: "wifi.slash").appearAnimation(2)
+                Label("Your files and file information never leave this Mac.", systemImage: "lock.shield").appearAnimation(3)
+                Label("The developer can't see or share your data. No account, no tracking.", systemImage: "eye.slash").appearAnimation(4)
+                Label("Nothing is deleted without asking you, and removals go to the Trash.", systemImage: "trash.slash").appearAnimation(5)
             }
             .font(.body)
             .padding(16)

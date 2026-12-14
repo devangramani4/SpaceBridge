@@ -9,18 +9,35 @@ struct CategoryDonutChart: View {
     var onSelect: (StorageCategory) -> Void
 
     @State private var hovered: StorageCategory?
+    @State private var sweep: CGFloat = 0
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     private let innerRatio = 0.62
 
     var body: some View {
         Chart(usages) { usage in
-            SectorMark(angle: .value("Size", Double(usage.bytes)), innerRadius: .ratio(innerRatio), angularInset: 1.2)
-                .cornerRadius(3)
+            SectorMark(angle: .value("Size", Double(usage.bytes)), innerRadius: .ratio(innerRatio),
+                       outerRadius: .ratio(hovered == usage.category ? 1 : 0.93), angularInset: 1.2)
+                .cornerRadius(4)
                 .foregroundStyle(usage.category.color)
                 .opacity(hovered == nil || hovered == usage.category ? 1 : 0.4)
                 .accessibilityLabel(usage.category.displayName)
                 .accessibilityValue(ByteFormatter.string(usage.bytes))
         }
         .chartLegend(.hidden)
+        .animation(Motion.spring, value: hovered)
+        // Clockwise sweep-in on first appearance.
+        .mask {
+            GeometryReader { geometry in
+                let diameter = max(geometry.size.width, geometry.size.height) * 1.5
+                Circle()
+                    .trim(from: 0, to: reduceMotion ? 1 : sweep)
+                    .stroke(style: StrokeStyle(lineWidth: diameter))
+                    .frame(width: diameter / 2, height: diameter / 2)
+                    .rotationEffect(.degrees(-90))
+                    .position(x: geometry.size.width / 2, y: geometry.size.height / 2)
+            }
+        }
+        .onAppear { withAnimation(Motion.reveal) { sweep = 1 } }
         .chartBackground { proxy in
             GeometryReader { geometry in
                 if let anchor = proxy.plotFrame {
@@ -29,10 +46,13 @@ struct CategoryDonutChart: View {
                         Text(hovered?.displayName ?? centerTitle)
                             .font(.caption)
                             .foregroundStyle(.secondary)
+                            .contentTransition(.interpolate)
                         Text(hovered.flatMap { category in usages.first { $0.category == category } }.map { ByteFormatter.string($0.bytes) } ?? centerValue)
                             .font(.title3.weight(.semibold))
                             .monospacedDigit()
+                            .contentTransition(.numericText())
                     }
+                    .animation(Motion.spring, value: hovered)
                     .frame(width: frame.width * innerRatio * 0.9)
                     .position(x: frame.midX, y: frame.midY)
                 }

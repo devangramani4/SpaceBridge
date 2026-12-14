@@ -23,6 +23,8 @@ IOS_DEPLOYMENT = "17.0"
 WATCH_DEPLOYMENT = "10.0"
 # Files from the Mac app that are also compiled into the iPhone and Watch apps.
 CROSS_PLATFORM_FILES = ["SpaceBridge/Utilities/ByteFormatter.swift"]
+# Shared with the iPhone/iPad app only (uses hover and scroll APIs watchOS lacks).
+MOBILE_ONLY_FILES = ["SpaceBridge/Components/Motion.swift"]
 BUNDLE_ID = "com.geniusbridge.SpaceBridge"
 DEPLOYMENT = "14.0"
 MARKETING_VERSION = "1.0.0"
@@ -100,16 +102,16 @@ shared_group, mobile_shared, _ = scan_group(SHARED, MOBILE)
 _, watch_shared, _ = scan_group(SHARED, WATCH)
 
 
-def extra_sources(target):
+def extra_sources(target, files=None):
     result = []
-    for rel in CROSS_PLATFORM_FILES:
+    for rel in (files if files is not None else CROSS_PLATFORM_FILES):
         bid = oid("build", target, rel)
         add(bid, f"{{isa = PBXBuildFile; fileRef = {oid('ref', rel)} /* {os.path.basename(rel)} */; }}")
         result.append((bid, os.path.basename(rel)))
     return result
 
 
-mobile_sources += mobile_shared + extra_sources(MOBILE)
+mobile_sources += mobile_shared + extra_sources(MOBILE) + extra_sources(MOBILE, MOBILE_ONLY_FILES)
 watch_sources += watch_shared + extra_sources(WATCH)
 
 # Products

@@ -40,6 +40,7 @@
 			}; name = Release; };
 		08A145CCB12FF4784F9B3E6E = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpaceBridgeMobileApp.swift; sourceTree = "<group>"; };
 		08F20C08B2BCA7FF41439AB8 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FolderAnalyzer.swift; sourceTree = "<group>"; };
+		0AD60063FBE20B23DDA3202D = {isa = PBXBuildFile; fileRef = 36BD1EBA4A7C86987BD3FBEE /* Motion.swift */; };
 		0BAD83D202748485816BCAA9 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeviceInfoService.swift; sourceTree = "<group>"; };
 		0D7518CCAD6B293F351E98F2 = {isa = PBXNativeTarget; buildConfigurationList = B5EEC18B312C9008BC320061; buildPhases = (
 				D9F5E750DC0B97957719D20A,
@@ -79,6 +80,7 @@
 				9229CFCBAC72895D78F41387 /* PhotosViews.swift in Sources */,
 				C6F047B432B86B203C4D46C4 /* WatchSummary.swift in Sources */,
 				BB5D588174448366EB3F08E1 /* ByteFormatter.swift in Sources */,
+				60D318D8176A512E1F94B8D0 /* Motion.swift in Sources */,
 			); runOnlyForDeploymentPostprocessing = 0; };
 		18B4C8333166AD31AE390F3F = {isa = XCBuildConfiguration; buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
@@ -134,6 +136,7 @@
 		348BF755A6BD6059C4816786 = {isa = PBXBuildFile; fileRef = 7F8788CF1C3DC788CC0086D6 /* PrivacyView.swift */; };
 		3660F4866A1E3A2462C205A0 = {isa = PBXBuildFile; fileRef = D360D38F8C73543BEC1EFD0A /* SearchService.swift */; };
 		368FDEF6690325A8A42602F3 = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		36BD1EBA4A7C86987BD3FBEE = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Motion.swift; sourceTree = "<group>"; };
 		384F690EE6826DAAD85BE0F8 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MemoryMonitor.swift; sourceTree = "<group>"; };
 		3855252E7A2C28D777AB010D = {isa = PBXBuildFile; fileRef = 53E2C79423C9BA5FC0555D7F /* WatchSync.swift */; };
 		3AAFEC902E217D5415D98CD2 = {isa = PBXBuildFile; fileRef = A70EB05EDE90D3F51906E875 /* LargestFilesView.swift */; };
@@ -237,6 +240,7 @@
 		5F6056D40BA1A6742D7ABEF6 = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (
 				A59F7C8DC6B7CEF038BFCA71 /* Assets.xcassets in Resources */,
 			); runOnlyForDeploymentPostprocessing = 0; };
+		60D318D8176A512E1F94B8D0 = {isa = PBXBuildFile; fileRef = 36BD1EBA4A7C86987BD3FBEE /* Motion.swift */; };
 		612DC8F3B3B14381DE0C32EC = {isa = XCConfigurationList; buildConfigurations = (
 				C4EAAED2074D967EB38E5ED1 /* Debug */,
 				B2E6527448D8ED1472B6E5DF /* Release */,
@@ -369,6 +373,7 @@
 				2E5BDC1AA9D9C90B8B6F8E90 /* FileTable.swift */,
 				412C542543879B168BACEFDF /* FolderTree.swift */,
 				10C86EFF33D2B0426E2ADDA5 /* MetricCard.swift */,
+				36BD1EBA4A7C86987BD3FBEE /* Motion.swift */,
 				FE16BB35969E4B5E187F1615 /* ProcessTable.swift */,
 				66B2386B4267BF89C86FE4C1 /* StorageChart.swift */,
 			); path = Components; sourceTree = "<group>"; };
@@ -611,6 +616,7 @@
 				BBE321349C8E56CA77805CB9 /* FileTable.swift in Sources */,
 				DF3ED5FC66AA4EB99AEAD01E /* FolderTree.swift in Sources */,
 				46065B8421CC7634A38368EB /* MetricCard.swift in Sources */,
+				0AD60063FBE20B23DDA3202D /* Motion.swift in Sources */,
 				421720D037F018E6DC109A7D /* ProcessTable.swift in Sources */,
 				C01FBEB9FACE39D793F423CC /* StorageChart.swift in Sources */,
 				886A55FC9B4E07DB5FFA433A /* ScanCache.swift in Sources */,

@@ -16,12 +16,11 @@ struct SectionCard<Content: View, Accessory: View>: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            HStack {
+            HStack(spacing: 8) {
                 if let systemImage {
-                    Label(title, systemImage: systemImage).font(.headline)
-                } else {
-                    Text(title).font(.headline)
+                    IconBadge(systemImage: systemImage, tint: .accentColor, size: 24)
                 }
+                Text(title).font(.headline)
                 Spacer()
                 accessory()
             }
@@ -29,8 +28,26 @@ struct SectionCard<Content: View, Accessory: View>: View {
         }
         .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(.background.secondary, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(.separator.opacity(0.6)))
+        .background(.background.secondary, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(.separator.opacity(0.5)))
+        .hoverLift(cornerRadius: 14, tint: .accentColor.opacity(0.6), scale: 1.0)
+    }
+}
+
+/// SF Symbol in a soft tinted rounded square. Bounces when `trigger` changes.
+struct IconBadge: View {
+    var systemImage: String
+    var tint: Color
+    var size: CGFloat = 28
+    var trigger: Bool = false
+
+    var body: some View {
+        Image(systemName: systemImage)
+            .font(.system(size: size * 0.5, weight: .semibold))
+            .foregroundStyle(tint)
+            .symbolEffect(.bounce, value: trigger)
+            .frame(width: size, height: size)
+            .background(tint.opacity(0.15), in: RoundedRectangle(cornerRadius: size * 0.28, style: .continuous))
     }
 }
 
@@ -40,7 +57,7 @@ extension SectionCard where Accessory == EmptyView {
     }
 }
 
-/// A single headline figure.
+/// A single headline figure with a tinted icon, rolling numbers and hover feedback.
 struct MetricCard: View {
     var title: String
     var value: String
@@ -48,18 +65,28 @@ struct MetricCard: View {
     var systemImage: String
     var tint: Color = .accentColor
     var action: (() -> Void)?
+    @State private var hovering = false
 
     var body: some View {
-        let card = VStack(alignment: .leading, spacing: 6) {
-            Label(title, systemImage: systemImage)
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
-                .labelStyle(TintedLabelStyle(tint: tint))
+        let card = VStack(alignment: .leading, spacing: 8) {
+            HStack(spacing: 8) {
+                IconBadge(systemImage: systemImage, tint: tint, size: 26, trigger: hovering)
+                Text(title).font(.subheadline.weight(.medium)).foregroundStyle(.secondary)
+                Spacer(minLength: 0)
+                if action != nil {
+                    Image(systemName: "chevron.right")
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(.tertiary)
+                        .offset(x: hovering ? 2 : 0)
+                }
+            }
             Text(value)
-                .font(.system(.title2, design: .rounded).weight(.semibold))
+                .font(.system(.title2, design: .rounded).weight(.bold))
                 .monospacedDigit()
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
+                .contentTransition(.numericText())
+                .animation(Motion.data, value: value)
             if let detail {
                 Text(detail)
                     .font(.caption)
@@ -69,13 +96,19 @@ struct MetricCard: View {
             }
         }
         .padding(14)
-        .frame(maxWidth: .infinity, minHeight: 92, alignment: .topLeading)
-        .background(.background.secondary, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(.separator.opacity(0.6)))
+        .frame(maxWidth: .infinity, minHeight: 98, alignment: .topLeading)
+        .background(
+            LinearGradient(colors: [tint.opacity(hovering ? 0.14 : 0.07), .clear], startPoint: .topLeading, endPoint: .bottomTrailing),
+            in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .background(.background.secondary, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(.separator.opacity(0.5)))
+        .hoverLift(cornerRadius: 14, tint: tint)
+        .onHover { hovering = $0 }
+        .animation(Motion.spring, value: hovering)
 
         if let action {
             Button(action: action) { card.contentShape(Rectangle()) }
-                .buttonStyle(.plain)
+                .buttonStyle(PressableButtonStyle())
                 .help("Show details")
         } else {
             card
@@ -98,16 +131,22 @@ struct UsageBar: View {
     var fraction: Double
     var tint: Color = .accentColor
     var height: CGFloat = 10
+    @State private var shown = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
+        let clamped = max(0, min(1, fraction.isFinite ? fraction : 0))
         GeometryReader { geometry in
             ZStack(alignment: .leading) {
                 Capsule().fill(.quaternary)
                 Capsule().fill(tint.gradient)
-                    .frame(width: max(0, min(1, fraction.isFinite ? fraction : 0)) * geometry.size.width)
+                    .frame(width: (shown || reduceMotion ? clamped : 0) * geometry.size.width)
+                    .shadow(color: tint.opacity(0.35), radius: 3)
             }
         }
         .frame(height: height)
+        .animation(Motion.reveal, value: clamped)
+        .onAppear { withAnimation(Motion.reveal) { shown = true } }
         .accessibilityElement()
         .accessibilityValue(PercentFormatter.string(fraction))
     }
@@ -124,8 +163,9 @@ struct PressureMeter: View {
             HStack(spacing: 2) {
                 ForEach(0..<20, id: \.self) { index in
                     RoundedRectangle(cornerRadius: 2)
-                        .fill(Double(index) / 20 < fraction ? AnyShapeStyle(tint) : AnyShapeStyle(HierarchicalShapeStyle.quaternary))
+                        .fill(Double(index) / 20 < fraction ? AnyShapeStyle(tint.gradient) : AnyShapeStyle(HierarchicalShapeStyle.quaternary))
                         .frame(width: 10, height: 16)
+                        .animation(Motion.data.delay(Double(index) * 0.015), value: fraction)
                 }
             }
             Text(label).font(.headline).foregroundStyle(tint)
@@ -149,9 +189,11 @@ struct ScanRequiredView: View {
         } actions: {
             Button("Scan Mac") { model.scan.startScan() }
                 .buttonStyle(.borderedProminent)
+                .controlSize(.large)
                 .disabled(model.scan.isScanning || model.database == nil)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .appearAnimation()
     }
 }
 

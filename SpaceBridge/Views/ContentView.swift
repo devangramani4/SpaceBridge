@@ -13,7 +13,13 @@ struct ContentView: View {
                 ForEach(SidebarItem.sections, id: \.title) { section in
                     Section(section.title) {
                         ForEach(section.items) { item in
-                            Label(item.title, systemImage: item.symbolName).tag(item)
+                            Label {
+                                Text(item.title)
+                            } icon: {
+                                Image(systemName: item.symbolName)
+                                    .symbolEffect(.bounce, value: model.selection == item)
+                            }
+                            .tag(item)
                         }
                     }
                 }
@@ -27,9 +33,15 @@ struct ContentView: View {
                 .overlay(alignment: .top) { Divider() }
             }
         } detail: {
-            DetailRouter(item: model.selection ?? .dashboard)
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-                .id(model.selection)
+            ZStack {
+                DetailRouter(item: model.selection ?? .dashboard)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+                    .id(model.selection)
+                    .transition(.asymmetric(
+                        insertion: .opacity.combined(with: .offset(y: 10)).combined(with: .scale(scale: 0.995, anchor: .top)),
+                        removal: .opacity))
+            }
+            .animation(Motion.page, value: model.selection)
         }
         .searchable(text: $model.searchText, placement: .toolbar, prompt: "Search: *.zip, node_modules, size > 1 GB")
         .onSubmit(of: .search) { model.selection = .search }
@@ -78,7 +90,7 @@ struct ScanToolbar: ToolbarContent {
     var body: some ToolbarContent {
         ToolbarItemGroup(placement: .primaryAction) {
             if model.scan.isScanning {
-                ProgressView().controlSize(.small)
+                PulseRings(active: !model.scan.isPaused).scaleEffect(0.7)
                 Button {
                     model.scan.isPaused ? model.scan.resume() : model.scan.pause()
                 } label: {
@@ -104,6 +116,7 @@ struct ScanToolbar: ToolbarContent {
                     model.scan.startScan()
                 } label: {
                     Label("Scan Mac", systemImage: "arrow.triangle.2.circlepath")
+                        .symbolEffect(.bounce, value: model.scan.lastOutcome?.scanID)
                 }
                 .help("Scan your Mac (⌘R). Only changes since the last scan are written.")
                 .disabled(model.database == nil)
@@ -153,6 +166,7 @@ struct TrashConfirmationSheet: View {
     @Environment(\.dismiss) private var dismiss
     var request: TrashRequest
     @State private var isWorking = false
+    @State private var appeared = false
 
     private var total: Int64 { request.candidates.reduce(0) { $0 + ($1.size ?? 0) } }
 
@@ -160,6 +174,7 @@ struct TrashConfirmationSheet: View {
         VStack(alignment: .leading, spacing: 16) {
             HStack(spacing: 12) {
                 Image(systemName: "trash").font(.system(size: 28)).foregroundStyle(.red)
+                    .symbolEffect(.bounce, value: appeared)
                 Text("You are about to remove:").font(.title3.weight(.semibold))
             }
             ScrollView {
@@ -207,5 +222,6 @@ struct TrashConfirmationSheet: View {
         }
         .padding(24)
         .frame(width: 520)
+        .onAppear { appeared = true }
     }
 }

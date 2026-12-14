@@ -134,7 +134,15 @@ struct ApplicationsView: View {
         .onChange(of: selection) { _, newValue in
             if newValue != nil { showInspector = true }
         }
-        .overlay { if model.apps.isLoading && model.apps.apps.isEmpty { ProgressView("Finding applications…") } }
+        .overlay(alignment: .top) {
+            if model.apps.isLoading && model.apps.apps.isEmpty {
+                SkeletonList(rows: 12)
+                    .background(.background)
+                    .padding(.top, 96)
+                    .transition(.opacity)
+            }
+        }
+        .animation(Motion.spring, value: model.apps.isLoading)
         .onAppear {
             model.monitor.subscribe(processes: true)
             if let path = model.selectedApplicationPath { selection = path; model.selectedApplicationPath = nil }
