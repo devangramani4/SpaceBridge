@@ -460,6 +460,18 @@ actor StorageDatabase {
         return try db.query(sql, values, map: Self.mapFile)
     }
 
+    /// Files with one of the given extensions at or above a size, largest first.
+    func largeFiles(extensions: [String], minimumSize: Int64, limit: Int) throws -> [FileItem] {
+        try commit()
+        guard !extensions.isEmpty else { return [] }
+        let placeholders = Array(repeating: "?", count: extensions.count).joined(separator: ", ")
+        let values: [SQLValue] = extensions.map { .text($0.lowercased()) } + [.int(minimumSize), .integer(limit)]
+        return try db.query("""
+            SELECT \(Self.fileColumns) FROM files f JOIN folders d ON d.id = f.folder_id
+            WHERE f.ext IN (\(placeholders)) AND f.alloc >= ? ORDER BY f.alloc DESC LIMIT ?
+            """, values, map: Self.mapFile)
+    }
+
     func recentLargeFiles(since: Date, minimumSize: Int64, limit: Int) throws -> [FileItem] {
         try commit()
         return try db.query("""

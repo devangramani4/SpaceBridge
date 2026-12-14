@@ -62,6 +62,7 @@ private struct CleanupRow: View {
     @Environment(AppModel.self) private var model
     var item: CleanupRecommendation
     @Binding var copiedCommand: String?
+    @State private var confirmEmpty = false
 
     var body: some View {
         HStack(alignment: .top, spacing: 10) {
@@ -95,6 +96,8 @@ private struct CleanupRow: View {
                         model.requestTrash(item.paths.map { TrashCandidate(path: $0, size: item.paths.count == 1 ? item.bytes : nil, isDirectory: true, note: item.detail) })
                     }
                     .controlSize(.small)
+                case .emptyLog:
+                    Button("Empty Log…") { confirmEmpty = true }.controlSize(.small)
                 case .openInFinder:
                     Button("Open Trash") { FinderActions.openTrash() }.controlSize(.small)
                 case .command, .none:
@@ -106,6 +109,24 @@ private struct CleanupRow: View {
             }
         }
         .padding(.vertical, 4)
+        .confirmationDialog("Empty “\(item.paths.first?.lastPathComponentString ?? "")”?", isPresented: $confirmEmpty, titleVisibility: .visible) {
+            Button("Empty Log", role: .destructive) { emptyLog() }
+        } message: {
+            Text("This clears the log's contents and frees \(ByteFormatter.string(item.bytes)) right away. The file stays in place, so the program that writes it keeps working. Old log text can't be recovered.")
+        }
+    }
+
+    private func emptyLog() {
+        guard let path = item.paths.first else { return }
+        do {
+            try LogFileService.empty(path: path)
+            Task {
+                try? await model.database?.removeItem(path: path)
+                await model.scan.dataChanged()
+            }
+        } catch {
+            model.alert = AppAlert(title: "Couldn't empty the log", message: error.localizedDescription)
+        }
     }
 
     private var color: Color {

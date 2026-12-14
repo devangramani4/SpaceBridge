@@ -513,6 +513,7 @@
 			); name = SpaceBridge; productName = SpaceBridge; productReference = D26B951A69C6D5280E084DBE; productType = "com.apple.product-type.application"; };
 		CE1154549EDB8493A0EC126F = {isa = PBXBuildFile; fileRef = B5D1F45979A2B4202796ED1D /* FolderScanner.swift */; };
 		CFD9B12F77B2BFDF996D094C = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CPUView.swift; sourceTree = "<group>"; };
+		D115C977CA026F47DAA0FDE5 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LogFileService.swift; sourceTree = "<group>"; };
 		D26B951A69C6D5280E084DBE = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = SpaceBridge.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		D337B9A5E243E9D2F5CA3A5B = {isa = PBXGroup; children = (
 				D43110FDBFA9B6CD47D9616B /* ApplicationsView.swift */,
@@ -581,6 +582,7 @@
 		DF3ED5FC66AA4EB99AEAD01E = {isa = PBXBuildFile; fileRef = 412C542543879B168BACEFDF /* FolderTree.swift */; };
 		DF4F890B547C1B9B34273E37 = {isa = PBXBuildFile; fileRef = 0527181A96755AE30523CB14 /* TestSupport.swift */; };
 		DFCAC14BD16A62E598EE7A0D = {isa = PBXBuildFile; fileRef = 10617F4D25E83E3528D84F57 /* Sysctl.swift */; };
+		E0F291E0218E9D9A34F7DCF6 = {isa = PBXBuildFile; fileRef = D115C977CA026F47DAA0FDE5 /* LogFileService.swift */; };
 		E135A2319E3AD42DA4B15AA2 = {isa = PBXBuildFile; fileRef = 0BAD83D202748485816BCAA9 /* DeviceInfoService.swift */; };
 		E584137891C73316C6A247A7 = {isa = PBXGroup; children = (
 				4EED63C58ACA27944495AC5F /* ApplicationInfo.swift */,
@@ -627,6 +629,7 @@
 				E7D2774489218A893211BA2A /* FileActions.swift in Sources */,
 				84B669A63CE6BE3B9572A55C /* FileScanner.swift in Sources */,
 				886F9FB12687A76E9BABDCC7 /* FolderAnalyzer.swift in Sources */,
+				E0F291E0218E9D9A34F7DCF6 /* LogFileService.swift in Sources */,
 				55D49DFFE9287742BB06BFB3 /* MemoryMonitor.swift in Sources */,
 				FCE4E1829463C68C23B50142 /* PermissionManager.swift in Sources */,
 				2247E7E1E465CAECBBA2855B /* ProcessMonitor.swift in Sources */,
@@ -666,6 +669,7 @@
 				6C2BAA23C910C013F80A7EA9 /* FileActions.swift */,
 				B360E5B9E3291520E1810642 /* FileScanner.swift */,
 				08F20C08B2BCA7FF41439AB8 /* FolderAnalyzer.swift */,
+				D115C977CA026F47DAA0FDE5 /* LogFileService.swift */,
 				384F690EE6826DAAD85BE0F8 /* MemoryMonitor.swift */,
 				AE64027A1744E2319863AC33 /* PermissionManager.swift */,
 				06E2445AD42C998EEAE39234 /* ProcessMonitor.swift */,

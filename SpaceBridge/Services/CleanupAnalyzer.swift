@@ -20,6 +20,8 @@ struct CleanupRecommendation: Identifiable, Sendable, Hashable {
     enum Action: Sendable, Hashable {
         /// Can be moved to the Trash (after confirmation).
         case moveToTrash
+        /// Clear a log file's contents (frees space even while a program keeps it open).
+        case emptyLog
         /// Should be cleaned with the owning tool; SpaceBridge shows the command but doesn't run it.
         case command(String)
         /// Can only be emptied via Finder.
@@ -149,6 +151,24 @@ struct CleanupAnalyzer: Sendable {
                 results.append(CleanupRecommendation(
                     title: rule.title, detail: rule.detail + (partial ? " (Size may be incomplete: some folders are restricted.)" : ""),
                     paths: paths, bytes: total, isPartial: partial, safety: rule.safety, action: rule.action, symbolName: rule.symbol))
+            }
+        }
+
+        // Huge log files anywhere (e.g. a runaway MySQL <hostname>.err).
+        let logs = await LogFileService.findLargeLogs(database: database)
+        if !logs.isEmpty {
+            let servers = LogFileService.runningServers()
+            let serverNote = servers.isEmpty ? "" :
+                " Running now: \(servers.joined(separator: ", ")). Stop it first so the log doesn't refill: " +
+                servers.compactMap { LogFileService.logWritingServers[$0] }.joined(separator: " ; ")
+            for log in logs {
+                let safety = SecurityUtils.evaluate(path: log.path)
+                results.append(CleanupRecommendation(
+                    title: "Huge log file: \(log.path.lastPathComponentString)",
+                    detail: "A log this large usually means a program is repeating an error. Emptying it frees the space immediately; the file itself stays so the program keeps working." + serverNote,
+                    paths: [log.path], bytes: log.bytes, isPartial: false,
+                    safety: safety.allowsDestructiveActions ? .safe : .doNotRemove,
+                    action: safety.allowsDestructiveActions ? .emptyLog : .none, symbolName: "doc.text.fill"))
             }
         }
 

@@ -205,3 +205,24 @@ final class ReportExporterTests: XCTestCase {
         XCTAssertEqual(ReportExporter.escape("=SUM(A1)"), "'=SUM(A1)", "formula injection is neutralized")
     }
 }
+
+final class LogFileServiceTests: XCTestCase {
+    func testRecognizesLogFiles() {
+        XCTAssertTrue(LogFileService.isLogFile(name: "Devangs-MacBook-Pro.local.err"))
+        XCTAssertTrue(LogFileService.isLogFile(name: "server.log"))
+        XCTAssertTrue(LogFileService.isLogFile(name: "system.log.1"))
+        XCTAssertTrue(LogFileService.isLogFile(name: "worker.out"))
+        XCTAssertFalse(LogFileService.isLogFile(name: "database.ibd"))
+        XCTAssertFalse(LogFileService.isLogFile(name: "photo.jpg"))
+    }
+
+    func testRefusesNonLogsAndProtectedLocations() {
+        XCTAssertThrowsError(try LogFileService.empty(path: NSHomeDirectory() + "/Documents/report.pdf"))
+        XCTAssertThrowsError(try LogFileService.empty(path: "/private/var/log/system.log"), "system logs are protected")
+    }
+
+    func testKnownFoldersIncludeHomebrewMySQL() {
+        XCTAssertTrue(LogFileService.knownLogFolders().contains("/opt/homebrew/var/mysql"))
+        XCTAssertTrue(LogFileService.knownLogFolders().contains("/usr/local/var/mysql"))
+    }
+}
