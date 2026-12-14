@@ -4,7 +4,7 @@ import Photos
 import SwiftUI
 
 enum MobileSection: String, CaseIterable, Identifiable, Hashable {
-    case overview, photos, files, device, tips, privacy, settings
+    case overview, photos, files, device, tips, privacy, settings, support
 
     var id: String { rawValue }
 
@@ -17,6 +17,7 @@ enum MobileSection: String, CaseIterable, Identifiable, Hashable {
         case .tips: return "Storage Tips"
         case .privacy: return "Privacy"
         case .settings: return "Settings"
+        case .support: return "Support Developer"
         }
     }
 
@@ -29,6 +30,7 @@ enum MobileSection: String, CaseIterable, Identifiable, Hashable {
         case .tips: return "lightbulb"
         case .privacy: return "hand.raised"
         case .settings: return "gearshape"
+        case .support: return "heart"
         }
     }
 }
@@ -46,6 +48,14 @@ final class MobileModel {
     var folderReport: FolderScanReport?
     var isScanningFolder = false
     var errorMessage: String?
+
+    // Photo organizing (all on-device)
+    var screenshotTopics: [String: PhotoTopic]?
+    var isClassifying = false
+    var classifyProgress = 0.0
+    var faceGroups: [FaceGroup]?
+    var isGroupingFaces = false
+    var faceProgress = 0.0
 
     @ObservationIgnored private var photoTask: Task<Void, Never>?
 
@@ -85,6 +95,13 @@ final class MobileModel {
                 report.largestItems.removeAll { removed.contains($0.id) }
                 report.largestVideos.removeAll { removed.contains($0.id) }
                 report.screenshots.removeAll { removed.contains($0.id) }
+                report.allItems.removeAll { removed.contains($0.id) }
+                for id in removed { screenshotTopics?[id] = nil }
+                faceGroups = faceGroups?.compactMap { group in
+                    var group = group
+                    group.assetIDs.removeAll { removed.contains($0) }
+                    return group.assetIDs.count >= 2 ? group : nil
+                }
                 report.duplicateGroups = report.duplicateGroups.compactMap { group in
                     var group = group
                     group.items.removeAll { removed.contains($0.id) }
@@ -98,6 +115,40 @@ final class MobileModel {
             let nsError = error as NSError
             if nsError.code != 3072 { errorMessage = error.localizedDescription } // 3072 = user cancelled
         }
+    }
+
+    /// Reads the text in each screenshot on-device and files it under a topic.
+    func classifyScreenshots() {
+        guard !isClassifying, let screenshots = photoReport?.screenshots, !screenshots.isEmpty else { return }
+        isClassifying = true
+        classifyProgress = 0
+        Task {
+            let topics = await PhotoClassifier.classify(screenshots) { value in
+                Task { @MainActor [weak self] in self?.classifyProgress = value }
+            }
+            screenshotTopics = topics
+            isClassifying = false
+        }
+    }
+
+    /// Groups photos by the faces in them, on-device.
+    func groupFaces(limit: Int, strictness: Double) {
+        guard !isGroupingFaces, let items = photoReport?.allItems else { return }
+        isGroupingFaces = true
+        faceProgress = 0
+        Task {
+            let groups = await FaceGrouper.group(items, limit: limit, strictness: strictness) { value in
+                Task { @MainActor [weak self] in self?.faceProgress = value }
+            }
+            faceGroups = groups
+            isGroupingFaces = false
+        }
+    }
+
+    func items(for ids: [String]) -> [MediaItem] {
+        guard let all = photoReport?.allItems else { return [] }
+        let wanted = Set(ids)
+        return all.filter { wanted.contains($0.id) }
     }
 
     func scanFolder(_ url: URL) {

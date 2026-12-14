@@ -36,6 +36,8 @@ struct PhotoLibraryReport: Sendable {
     var largestItems: [MediaItem] = []
     var screenshots: [MediaItem] = []
     var duplicateGroups: [MediaDuplicateGroup] = []
+    /// Every photo and video, newest first (metadata only).
+    var allItems: [MediaItem] = []
     var analyzedAt = Date()
 
     var duplicateSavings: Int64 { duplicateGroups.reduce(0) { $0 + $1.potentialSavings } }
@@ -109,6 +111,7 @@ enum PhotoLibraryAnalyzer {
         report.largestVideos = Array(sized.filter { $0.kind == .video }.sorted { $0.bytes! > $1.bytes! }.prefix(200))
         report.screenshots = items.filter { $0.kind == .screenshot }.sorted { ($0.bytes ?? 0) > ($1.bytes ?? 0) }
         report.duplicateGroups = duplicates(in: sized)
+        report.allItems = items.reversed()
         report.analyzedAt = Date()
         progress(1)
         return report

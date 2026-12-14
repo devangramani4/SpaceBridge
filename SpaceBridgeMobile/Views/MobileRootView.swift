@@ -46,6 +46,7 @@ struct MobileRootView: View {
         case .tips: TipsView()
         case .privacy: MobilePrivacyView()
         case .settings: MobileSettingsView()
+        case .support: MobileSupportView()
         }
     }
 }
@@ -56,6 +57,7 @@ private struct MoreView: View {
             NavigationLink { TipsView() } label: { Label("Storage Tips", systemImage: "lightbulb") }
             NavigationLink { MobilePrivacyView() } label: { Label("Privacy", systemImage: "hand.raised") }
             NavigationLink { MobileSettingsView() } label: { Label("Settings", systemImage: "gearshape") }
+            NavigationLink { MobileSupportView() } label: { Label("Support the Developer", systemImage: "heart").foregroundStyle(.pink) }
         }
         .navigationTitle("More")
     }

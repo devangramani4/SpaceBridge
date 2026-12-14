@@ -26,6 +26,23 @@ struct PhotosHubView: View {
                     Text("Analyzed \(report.analyzedAt.formatted(.relative(presentation: .named))). Sizes are original files and may include iCloud originals not stored on this device.")
                 }
                 Section {
+                    NavigationLink { AllPhotosView() } label: {
+                        HubRow(title: "All Photos & Videos", detail: "Browse, sort and select", bytes: report.totalBytes, symbol: "square.grid.3x3", tint: .teal)
+                    }
+                    NavigationLink { ScreenshotTypesView() } label: {
+                        HubRow(title: "Screenshots by Type", detail: "Payments, IDs, chats, shopping, travel", bytes: report.screenshotBytes,
+                               symbol: "rectangle.stack.badge.person.crop", tint: .orange)
+                    }
+                    NavigationLink { PeopleView() } label: {
+                        HubRow(title: "People", detail: model.faceGroups.map { "\($0.count) groups" } ?? "Group photos by face",
+                               bytes: 0, symbol: "person.2.crop.square.stack", tint: .indigo)
+                    }
+                } header: {
+                    Text("Organize")
+                } footer: {
+                    Text("Sorting and face grouping run entirely on this device with Apple's Vision framework.")
+                }
+                Section {
                     Button("Analyze Again") { model.analyzePhotos() }.disabled(model.isAnalyzingPhotos)
                 }
             } else {
@@ -54,7 +71,9 @@ private struct HubRow: View {
                 Text(detail).font(.caption).foregroundStyle(.secondary)
             }
             Spacer()
-            Text(ByteFormatter.string(bytes)).monospacedDigit().foregroundStyle(.secondary)
+            if bytes > 0 {
+                Text(ByteFormatter.string(bytes)).monospacedDigit().foregroundStyle(.secondary)
+            }
         }
     }
 }

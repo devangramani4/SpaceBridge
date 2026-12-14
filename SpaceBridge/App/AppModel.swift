@@ -4,7 +4,7 @@ import SwiftUI
 
 enum SidebarItem: String, CaseIterable, Identifiable, Hashable {
     case dashboard, storage, largestFiles, largestFolders, applications, runningApps, memory, cpu
-    case developer, duplicates, cleanup, logFiles, search, permissions, privacy, settings
+    case developer, duplicates, cleanup, logFiles, search, permissions, privacy, settings, support
 
     var id: String { rawValue }
 
@@ -25,6 +25,7 @@ enum SidebarItem: String, CaseIterable, Identifiable, Hashable {
         case .search: return "Search"
         case .permissions: return "Storage Access"
         case .privacy: return "Privacy"
+        case .support: return "Support Developer"
         case .settings: return "Settings"
         }
     }
@@ -46,6 +47,7 @@ enum SidebarItem: String, CaseIterable, Identifiable, Hashable {
         case .search: return "magnifyingglass"
         case .permissions: return "lock.shield"
         case .privacy: return "hand.raised"
+        case .support: return "heart"
         case .settings: return "gearshape"
         }
     }
@@ -54,7 +56,7 @@ enum SidebarItem: String, CaseIterable, Identifiable, Hashable {
         ("Overview", [.dashboard, .storage]),
         ("Disk", [.largestFiles, .largestFolders, .developer, .duplicates, .cleanup, .logFiles, .search]),
         ("System", [.applications, .runningApps, .memory, .cpu]),
-        ("Preferences", [.permissions, .privacy, .settings]),
+        ("Preferences", [.permissions, .privacy, .settings, .support]),
     ]
 }
 

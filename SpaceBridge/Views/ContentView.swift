@@ -80,6 +80,7 @@ private struct DetailRouter: View {
         case .search: SearchView()
         case .permissions: PermissionsView()
         case .privacy: PrivacyView()
+        case .support: SupportView()
         case .settings: SettingsView()
         }
     }
