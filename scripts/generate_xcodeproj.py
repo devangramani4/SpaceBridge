@@ -29,8 +29,8 @@ MOBILE_ONLY_FILES = ["SpaceBridge/Components/Motion.swift"]
 MAC_FROM_MOBILE_FILES = ["SpaceBridgeMobile/Services/PhotoLibraryAnalyzer.swift", "SpaceBridgeMobile/Services/PhotoIntelligence.swift"]
 BUNDLE_ID = "com.geniusbridge.SpaceBridge"
 DEPLOYMENT = "14.0"
-MARKETING_VERSION = "1.0.0"
-BUILD = "1"
+MARKETING_VERSION = "1.1.0"
+BUILD = "2"
 
 
 def oid(*parts):

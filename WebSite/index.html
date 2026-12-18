@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SpaceBridge — Storage, cleanup and security check for Mac</title>
+  <meta name="description" content="SpaceBridge shows what's filling your Mac, frees space safely, and checks your Mac for signs of malware and unwanted access. Offline, private and free.">
+  <meta property="og:title" content="SpaceBridge — Storage, cleanup and security check for Mac">
+  <meta property="og:description" content="Find what's filling your disk, free it up safely, and check for malware and unwanted access. Offline, private, free.">
+  <meta property="og:image" content="assets/icon.png">
+  <meta name="theme-color" content="#0b1530">
+  <link rel="icon" type="image/png" href="assets/favicon.png">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body id="top">
+
+<header class="nav">
+  <div class="wrap nav-inner">
+    <a class="brand" href="#top"><img src="assets/icon.png" alt="" width="30" height="30"> SpaceBridge</a>
+    <nav aria-label="Main">
+      <a href="#features">Features</a>
+      <a href="#security">Security</a>
+      <a href="#privacy">Privacy</a>
+      <a href="#mobile">iPhone &amp; Watch</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+    <a class="btn btn-small" href="downloads/SpaceBridge.dmg" download>Download</a>
+  </div>
+</header>
+
+<main>
+  <!-- Hero -->
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div class="hero-copy">
+        <a class="pill" href="#security"><span class="dot"></span>New in 1.1 · Security check &amp; Photos</a>
+        <h1>Know what's on your Mac.<br><span class="grad">Keep it clean and safe.</span></h1>
+        <p class="lead">SpaceBridge shows exactly what's filling your disk, frees space safely, and now checks your Mac for signs of malware, remote-control apps and unwanted access. Everything runs on your Mac, offline.</p>
+        <div class="cta-row">
+          <a class="btn" href="downloads/SpaceBridge.dmg" download>
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M16.4 12.6c0-2.6 2.1-3.8 2.2-3.9-1.2-1.8-3.1-2-3.7-2-1.6-.2-3.1.9-3.9.9-.8 0-2-.9-3.4-.9-1.7 0-3.3 1-4.2 2.6-1.8 3.1-.5 7.7 1.3 10.2.9 1.2 1.9 2.6 3.2 2.6 1.3-.1 1.8-.8 3.3-.8 1.6 0 2 .8 3.4.8 1.4 0 2.3-1.3 3.1-2.5 1-1.4 1.4-2.8 1.4-2.9 0 0-2.7-1-2.7-4.1zM13.9 4.9c.7-.9 1.2-2 1.1-3.2-1 0-2.3.7-3 1.6-.7.8-1.2 2-1.1 3.1 1.1.1 2.3-.6 3-1.5z"/></svg>
+            Download for Mac
+          </a>
+          <a class="btn btn-ghost" href="#features">See what it does</a>
+        </div>
+        <p class="fine">Free · Version 1.1.0 · 4.6 MB · macOS 14 Sonoma or later · Apple silicon &amp; Intel</p>
+      </div>
+
+      <!-- App window mock -->
+      <div class="window" role="img" aria-label="SpaceBridge security check showing no threats found">
+        <div class="window-bar"><i></i><i></i><i></i><span>Security</span></div>
+        <div class="window-body">
+          <aside class="mock-side">
+            <b>Overview</b><span>Dashboard</span><span>Storage</span>
+            <b>Disk</b><span>Largest Files</span><span>Duplicates</span><span>Photos</span><span>Cleanup</span>
+            <b>System</b><span class="on">Security</span><span>Applications</span><span>Memory</span>
+          </aside>
+          <div class="mock-main">
+            <div class="mock-card glow">
+              <div class="mock-head">
+                <span class="shield ok">✓</span>
+                <div><strong>No threats found</strong><small>3 items to review · checked just now</small></div>
+              </div>
+              <div class="mock-counts"><span><i class="r"></i>Risky <b>0</b></span><span><i class="o"></i>Review <b>3</b></span><span><i class="g"></i>OK <b>21</b></span></div>
+            </div>
+            <div class="mock-row"><span class="lvl g">●</span><div><strong>Gatekeeper &amp; XProtect are on</strong><small>Malware definitions up to date</small></div><em class="tag g">OK</em></div>
+            <div class="mock-row"><span class="lvl o">▲</span><div><strong>AnyDesk can record the screen</strong><small>Remote-control app · keep only if you set it up</small></div><em class="tag o">Review</em></div>
+            <div class="mock-row"><span class="lvl o">▲</span><div><strong>com.example.updater.plist</strong><small>Leftover startup item · program no longer exists</small></div><em class="tag o">Review</em></div>
+            <div class="mock-row"><span class="lvl g">●</span><div><strong>142 apps signed by identified developers</strong><small>Signatures intact</small></div><em class="tag g">OK</em></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="trust" aria-label="Promises">
+    <div class="wrap trust-row">
+      <span>100% offline</span><span>No account</span><span>No tracking</span><span>Never deletes without asking</span><span>Native Swift app</span>
+    </div>
+  </section>
+
+  <!-- Features -->
+  <section id="features" class="section">
+    <div class="wrap">
+      <p class="eyebrow">Storage</p>
+      <h2>Everything about your storage, in one place.</h2>
+      <p class="sub">A fast, native analyzer that tells you where your space went and what's safe to remove.</p>
+      <div class="grid">
+        <article class="card"><div class="ic">◔</div><h3>Dashboard</h3><p>Capacity, used, available and purgeable space, a clickable category chart and your storage trend over time.</p></article>
+        <article class="card"><div class="ic">▤</div><h3>Largest files &amp; folders</h3><p>Top 10 to 500 files and a drill-down folder tree with real sizes. Reveal in Finder or move to the Trash.</p></article>
+        <article class="card"><div class="ic">✦</div><h3>Smart cleanup</h3><p>Every item is labelled Safe to Remove, Review First or Do Not Remove. Files a running app is using are kept.</p></article>
+        <article class="card new"><div class="ic">▣</div><h3>Photos <em>New</em></h3><p>Your Photos library on the Mac: biggest videos, duplicates, screenshots sorted by type, and people grouped by face. All on-device.</p></article>
+        <article class="card"><div class="ic">⧉</div><h3>Duplicates</h3><p>Byte-exact duplicate finder using SHA-256. Hard links are ignored and one copy is always kept.</p></article>
+        <article class="card"><div class="ic">⌘</div><h3>Developer storage</h3><p>Xcode DerivedData, simulators, node_modules, Gradle, Docker and Git repos that quietly eat your disk.</p></article>
+        <article class="card"><div class="ic">≣</div><h3>Log files</h3><p>Find oversized logs and empty them safely. Logs an app still needs are tagged Important.</p></article>
+        <article class="card"><div class="ic">▦</div><h3>Apps, memory &amp; CPU</h3><p>Every app's size, developer and architecture, plus live RAM, CPU and per-core charts with safe Quit controls.</p></article>
+        <article class="card"><div class="ic">⌕</div><h3>Powerful search</h3><p>Try <code>size &gt; 1 GB</code>, <code>ext:mov</code>, <code>modified &gt; 1 year ago</code> or <code>in:Downloads</code>.</p></article>
+      </div>
+    </div>
+  </section>
+
+  <!-- Security -->
+  <section id="security" class="section security">
+    <div class="wrap">
+      <p class="eyebrow">New · Security check</p>
+      <h2>Check your Mac for malware and unwanted access.</h2>
+      <p class="sub">One click looks for the signs that malware, scam remote-control apps and snooping software leave behind, and explains each finding in plain words.</p>
+
+      <div class="sec-grid">
+        <article class="sec"><span class="sec-ic">🛡</span><h3>Built-in protection</h3><p>Confirms System Integrity Protection, Gatekeeper, FileVault, the Firewall, XProtect malware definitions and automatic security updates are on.</p></article>
+        <article class="sec"><span class="sec-ic">🖥</span><h3>Remote access</h3><p>Finds remote-control apps like TeamViewer, AnyDesk and RustDesk, and checks whether Remote Login, Screen Sharing or File Sharing is on.</p></article>
+        <article class="sec"><span class="sec-ic">✋</span><h3>Privacy permissions</h3><p>Lists apps that can record your screen, control your Mac, see your keystrokes, read all files or use the camera and microphone.</p></article>
+        <article class="sec"><span class="sec-ic">⏻</span><h3>Startup items</h3><p>Flags programs that start by themselves from hidden or temporary folders, scripts that download code, and unsigned or leftover items.</p></article>
+        <article class="sec"><span class="sec-ic">🧩</span><h3>System extensions</h3><p>Shows VPN, filter and proxy extensions that can see or redirect your internet traffic.</p></article>
+        <article class="sec"><span class="sec-ic">✍︎</span><h3>App signatures</h3><p>Finds apps that are unsigned or whose signature is broken, which means they were changed after their developer signed them.</p></article>
+      </div>
+
+      <div class="levels">
+        <div><em class="tag r">Risky</em><span>Needs action now: a likely sign of malware or tampering.</span></div>
+        <div><em class="tag o">Review</em><span>Usually fine. Just make sure you recognise it.</span></div>
+        <div><em class="tag g">OK</em><span>Nothing to do.</span></div>
+      </div>
+      <p class="note">Each finding has one-click Open Settings, Reveal in Finder or Move to Trash, and nothing changes until you confirm. SpaceBridge isn't a replacement for antivirus: macOS's own XProtect still scans files against Apple's list of known malware, and SpaceBridge checks that it's on and up to date.</p>
+    </div>
+  </section>
+
+  <!-- Privacy -->
+  <section id="privacy" class="section">
+    <div class="wrap split">
+      <div>
+        <p class="eyebrow">Privacy</p>
+        <h2>Private by design.<br>Safe by default.</h2>
+        <p class="sub left">Your files never leave your Mac. There's no account, no analytics and no tracking, and SpaceBridge makes no network connections at all.</p>
+      </div>
+      <ul class="checks">
+        <li><b>Read-only scanning.</b> SpaceBridge reads names and sizes, never your file contents.</li>
+        <li><b>Nothing is deleted automatically.</b> Items only go to the Trash, after you confirm.</li>
+        <li><b>System files are protected.</b> macOS folders, keychains, Mail and Messages can't be removed.</li>
+        <li><b>On-device intelligence.</b> Screenshot sorting and face grouping run on your Mac; nothing is uploaded.</li>
+        <li><b>Honest numbers.</b> When macOS won't report a value, SpaceBridge says so instead of guessing.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- Mobile -->
+  <section id="mobile" class="section mobile">
+    <div class="wrap split">
+      <div class="phone" role="img" aria-label="SpaceBridge on iPhone showing storage">
+        <div class="phone-notch"></div>
+        <div class="ring"><b>128 GB</b><small>iPhone</small></div>
+        <div class="phone-row"><span>Videos over 500 MB</span><b>6</b></div>
+        <div class="phone-row"><span>Duplicate copies</span><b>214</b></div>
+        <div class="phone-row"><span>Screenshots</span><b>1,380</b></div>
+      </div>
+      <div>
+        <p class="eyebrow">Coming to the App Store</p>
+        <h2>Also on iPhone, iPad and Apple Watch.</h2>
+        <p class="sub left">Find your biggest videos and duplicate photos, sort screenshots by type (receipts, IDs, chats, tickets), group people privately, and see the largest files in any folder. Glance at your storage right from your wrist.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Pricing -->
+  <section id="pricing" class="section">
+    <div class="wrap">
+      <div class="price">
+        <div>
+          <p class="eyebrow">Pricing</p>
+          <h2>Free. Every feature.</h2>
+          <p class="sub left">No trial, no subscription, nothing locked. If SpaceBridge helps you, you can leave an optional tip from inside the app. Tips don't unlock anything.</p>
+        </div>
+        <a class="btn" href="downloads/SpaceBridge.dmg" download>Download free</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section id="faq" class="section">
+    <div class="wrap narrow">
+      <p class="eyebrow">Questions</p>
+      <h2>Good to know.</h2>
+      <details><summary>How do I install SpaceBridge?</summary><p>Open SpaceBridge.dmg, drag SpaceBridge into your Applications folder, then open it from Applications or Launchpad.</p></details>
+      <details><summary>macOS says it can't verify the app. What do I do?</summary><p>Try to open SpaceBridge once and click Done. Then open System Settings ▸ Privacy &amp; Security, scroll down and click <b>Open Anyway</b> next to SpaceBridge, and confirm with your password. You only need to do this once. On macOS 14 you can instead Control-click the app and choose Open.</p></details>
+      <details><summary>Is the security check an antivirus?</summary><p>No. It looks for the signs malware and unwanted access leave behind: risky settings, remote-control apps, apps that can watch your screen or keystrokes, suspicious startup items and broken app signatures. macOS's built-in XProtect does the file scanning against Apple's list of known malware, and SpaceBridge checks that it's on and current.</p></details>
+      <details><summary>Why does it ask for Full Disk Access?</summary><p>It's optional. Without it SpaceBridge scans everything macOS allows. Full Disk Access adds Mail, Messages, Safari and backups to the scan, and lets the security check see which apps have privacy permissions. Turn it on in System Settings ▸ Privacy &amp; Security ▸ Full Disk Access.</p></details>
+      <details><summary>Can SpaceBridge delete something important?</summary><p>No. It never deletes on its own and never deletes permanently. Items only go to the Trash after you confirm, and system locations are protected.</p></details>
+      <details><summary>Does it work on Intel Macs?</summary><p>Yes. SpaceBridge is a universal app for Apple silicon and Intel Macs running macOS 14 Sonoma or later.</p></details>
+    </div>
+  </section>
+
+  <section class="final">
+    <div class="wrap">
+      <img src="assets/icon.png" alt="" width="88" height="88">
+      <h2>Take back your disk space.<br>Keep your Mac safe.</h2>
+      <a class="btn" href="downloads/SpaceBridge.dmg" download>Download SpaceBridge for Mac</a>
+      <p class="fine">Version 1.1.0 · Free · macOS 14+ · Apple silicon &amp; Intel</p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <span>© 2026 Genius Bridge Technologies</span>
+    <nav aria-label="Footer"><a href="#privacy">Privacy</a><a href="#security">Security</a><a href="#faq">Support</a><a href="#pricing">Pricing</a></nav>
+  </div>
+</footer>
+
+</body>
+</html>
