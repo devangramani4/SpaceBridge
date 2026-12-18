@@ -5,6 +5,7 @@
 	};
 	objectVersion = 56;
 	objects = {
+		010022133A01F17EF120C9E0 = {isa = PBXBuildFile; fileRef = 94DBD7572508DA8EF4D63783 /* SecurityAuditor.swift */; };
 		0460B6826755563E22BB6234 = {isa = PBXBuildFile; fileRef = 4316B7CB8C6FA2B880A22C27 /* WatchSummary.swift */; };
 		0527181A96755AE30523CB14 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TestSupport.swift; sourceTree = "<group>"; };
 		0576FC50E541B9A5691B9DCA = {isa = PBXBuildFile; fileRef = B88BE5648CBBF79B45B3CD4E /* SecurityUtils.swift */; };
@@ -50,6 +51,7 @@
 			); dependencies = (
 			); name = SpaceBridgeWatch; productName = SpaceBridgeWatch; productReference = 62D68465DCC9A0C960D2EE09; productType = "com.apple.product-type.application"; };
 		0EEF315081F9EF3F3CC29A30 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AnalyzerTests.swift; sourceTree = "<group>"; };
+		103E82EFE21CAC2FDD0C15A3 = {isa = PBXBuildFile; fileRef = 8D4259EC01A76A435051C58E /* SecurityView.swift */; };
 		10617F4D25E83E3528D84F57 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Sysctl.swift; sourceTree = "<group>"; };
 		10C86EFF33D2B0426E2ADDA5 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MetricCard.swift; sourceTree = "<group>"; };
 		139D9D8EB79DA607B86C9AFE = {isa = PBXBuildFile; fileRef = 8C11498503D44CCB96EEF841 /* PhotoLibraryAnalyzer.swift */; };
@@ -392,6 +394,7 @@
 				66B2386B4267BF89C86FE4C1 /* StorageChart.swift */,
 			); path = Components; sourceTree = "<group>"; };
 		8C11498503D44CCB96EEF841 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhotoLibraryAnalyzer.swift; sourceTree = "<group>"; };
+		8D4259EC01A76A435051C58E = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SecurityView.swift; sourceTree = "<group>"; };
 		8F505C715C82967B9907B112 = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (
 			); runOnlyForDeploymentPostprocessing = 0; };
 		92197C01BCB4CF5323AE8D53 = {isa = PBXGroup; children = (
@@ -405,6 +408,7 @@
 		9229CFCBAC72895D78F41387 = {isa = PBXBuildFile; fileRef = 193033A9590369985884EF51 /* PhotosViews.swift */; };
 		937AE14C0B80B0EA1D79F339 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MobileModel.swift; sourceTree = "<group>"; };
 		941E8206807EC8B426C496DB = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MobileOverviewView.swift; sourceTree = "<group>"; };
+		94DBD7572508DA8EF4D63783 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SecurityAuditor.swift; sourceTree = "<group>"; };
 		95622D1D1BE8689090149475 = {isa = PBXBuildFile; fileRef = 9C3FBC346A89AD96CE14F1F3 /* CleanupAnalyzer.swift */; };
 		959A65530F10C16A5D681667 = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = SpaceBridgeTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		99B3D7F6F411316CFF95C466 = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (
@@ -558,6 +562,7 @@
 				7F8788CF1C3DC788CC0086D6 /* PrivacyView.swift */,
 				ED22AEB42D0CEE410A96FA57 /* RunningAppsView.swift */,
 				C317F63A2AC8A46EC047F484 /* SearchView.swift */,
+				8D4259EC01A76A435051C58E /* SecurityView.swift */,
 				89098DEE3BADB59F385ECB93 /* SettingsView.swift */,
 				24106A96F28CE72A88BB66B1 /* StorageView.swift */,
 				2FCE3D6A55B2645974B13F84 /* SupportView.swift */,
@@ -668,6 +673,7 @@
 				2247E7E1E465CAECBBA2855B /* ProcessMonitor.swift in Sources */,
 				A8F6354B6FEDDE3D57626CE3 /* ReportExporter.swift in Sources */,
 				3660F4866A1E3A2462C205A0 /* SearchService.swift in Sources */,
+				010022133A01F17EF120C9E0 /* SecurityAuditor.swift in Sources */,
 				E970B2255CD7F54B4DAC2EDC /* StorageAnalyzer.swift in Sources */,
 				4E4C7BC9FE49E07C60A6B596 /* ByteFormatter.swift in Sources */,
 				4CEF1485E8D021FEE4751FEB /* DirectoryReader.swift in Sources */,
@@ -689,6 +695,7 @@
 				348BF755A6BD6059C4816786 /* PrivacyView.swift in Sources */,
 				43795B73FAA3824B1D52CB88 /* RunningAppsView.swift in Sources */,
 				7C2907443E304B92F55DD58D /* SearchView.swift in Sources */,
+				103E82EFE21CAC2FDD0C15A3 /* SecurityView.swift in Sources */,
 				7BA9BC3E9543F88F3FDC2B8A /* SettingsView.swift in Sources */,
 				77E7EDED509033400513FB0D /* StorageView.swift in Sources */,
 				673D3156D2835F926F92293D /* SupportView.swift in Sources */,
@@ -713,6 +720,7 @@
 				06E2445AD42C998EEAE39234 /* ProcessMonitor.swift */,
 				345390D6C15644572672B2AF /* ReportExporter.swift */,
 				D360D38F8C73543BEC1EFD0A /* SearchService.swift */,
+				94DBD7572508DA8EF4D63783 /* SecurityAuditor.swift */,
 				F75E9AFB684EA3EC3658FF73 /* StorageAnalyzer.swift */,
 			); path = Services; sourceTree = "<group>"; };
 		F4394AC61A19809D0B23B6EF = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UtilityTests.swift; sourceTree = "<group>"; };

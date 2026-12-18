@@ -3,7 +3,7 @@ import Observation
 import SwiftUI
 
 enum SidebarItem: String, CaseIterable, Identifiable, Hashable {
-    case dashboard, storage, largestFiles, largestFolders, applications, runningApps, memory, cpu
+    case dashboard, storage, largestFiles, largestFolders, applications, runningApps, memory, cpu, security
     case developer, duplicates, photos, cleanup, logFiles, search, permissions, privacy, settings, support
 
     var id: String { rawValue }
@@ -18,6 +18,7 @@ enum SidebarItem: String, CaseIterable, Identifiable, Hashable {
         case .runningApps: return "Running Apps"
         case .memory: return "Memory"
         case .cpu: return "CPU"
+        case .security: return "Security"
         case .developer: return "Developer Storage"
         case .duplicates: return "Duplicates"
         case .photos: return "Photos"
@@ -41,6 +42,7 @@ enum SidebarItem: String, CaseIterable, Identifiable, Hashable {
         case .runningApps: return "list.bullet.rectangle.portrait"
         case .memory: return "memorychip"
         case .cpu: return "cpu"
+        case .security: return "checkmark.shield"
         case .developer: return "chevron.left.forwardslash.chevron.right"
         case .duplicates: return "square.on.square"
         case .photos: return "photo.on.rectangle.angled"
@@ -57,7 +59,7 @@ enum SidebarItem: String, CaseIterable, Identifiable, Hashable {
     static let sections: [(title: String, items: [SidebarItem])] = [
         ("Overview", [.dashboard, .storage]),
         ("Disk", [.largestFiles, .largestFolders, .developer, .duplicates, .photos, .cleanup, .logFiles, .search]),
-        ("System", [.applications, .runningApps, .memory, .cpu]),
+        ("System", [.security, .applications, .runningApps, .memory, .cpu]),
         ("Preferences", [.permissions, .privacy, .settings, .support]),
     ]
 }
@@ -113,6 +115,7 @@ final class AppModel {
     let monitor = SystemMonitorStore()
     let apps = ApplicationsStore()
     let photos = PhotosModel()
+    let security = SecurityModel()
 
     init(database: StorageDatabase? = nil) {
         var resolved = database

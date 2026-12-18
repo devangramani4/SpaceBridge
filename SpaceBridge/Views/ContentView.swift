@@ -73,6 +73,7 @@ private struct DetailRouter: View {
         case .runningApps: RunningAppsView()
         case .memory: MemoryView()
         case .cpu: CPUView()
+        case .security: SecurityView()
         case .developer: DeveloperStorageView()
         case .duplicates: DuplicateView()
         case .cleanup: CleanupView()
